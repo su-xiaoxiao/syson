@@ -70,7 +70,7 @@ public class ObjectiveRequirementCompartmentNodeToolProvider extends AbstractCom
 
     @Override
     protected String getNodeToolName() {
-        return "New Objective";
+        return "新建 目标需求 (Objective)";
     }
 
     @Override

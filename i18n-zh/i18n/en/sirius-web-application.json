@@ -1,0 +1,406 @@
+{
+  "createProjectArea": {
+    "createNewProject": "新建项目"
+  },
+  "deleteImageModal": {
+    "content": "此操作将删除该图片，并可能导致引用该图片的项目异常。此操作不可撤销。",
+    "submit": "删除",
+    "title": "删除图片"
+  },
+  "deleteProjectModal": {
+    "content": "此操作将删除项目中的所有内容，所有模型数据和视图都将永久丢失且无法恢复。",
+    "submit": "删除",
+    "title": "删除项目“{{name}}”"
+  },
+  "diagramFilter": {
+    "filter": "筛选元素"
+  },
+  "downloadDocumentTreeItemContextMenuContribution": {
+    "download": "下载"
+  },
+  "duplicateObjectTreeItemContextMenuContribution": {
+    "duplicate": "复制对象"
+  },
+  "fileUpload": {
+    "clickToSelectFile": "点击此处选择文件"
+  },
+  "imageRow": {
+    "copyId": "复制 ID 到剪贴板"
+  },
+  "imageTable": {
+    "id": "ID",
+    "label": "标签",
+    "delete": "删除"
+  },
+  "listProjectsArea": {
+    "existingProjects": "已有项目"
+  },
+  "newDocumentArea": {
+    "createModel": "新建模型 (Model)",
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    },
+    "noAccessToCreateModel": "您需要编辑权限才能创建模型",
+    "selectModelToCreate": "选择要创建的模型"
+  },
+  "newDocumentModal": {
+    "modelType": {
+      "label": "模型类型"
+    },
+    "name": {
+      "helperText": "名称不能为空",
+      "label": "名称",
+      "placeholder": "请输入模型名称"
+    },
+    "submit": "创建",
+    "title": "新建模型 (Model)"
+  },
+  "newDocumentModalContribution": {
+    "newModel": "新建模型"
+  },
+  "newObjectModal": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    },
+    "submit": "创建",
+    "title": "新建对象 (Object)",
+    "type": {
+      "label": "对象类型"
+    }
+  },
+  "newObjectTreeItemContextMenuContribution": {
+    "newObject": "新建对象"
+  },
+  "newProjectView": {
+    "description": "输入项目名称，并可选使用模板初始化项目及引用已有模型库",
+    "descriptionNameOnly": "输入项目名称",
+    "descriptionNameAndTemplate": "输入项目名称，并可选使用模板初始化项目",
+    "descriptionNameAndLibraries": "输入项目名称，并可选引用已有模型库",
+    "submit": "创建项目",
+    "title": "新建项目",
+    "projectDetails": "项目详情",
+    "projectDetailsDescription": "配置新项目的名称、模板与引用库",
+    "projectDetailsDescriptionNameOnly": "配置新项目的名称",
+    "projectDetailsDescriptionNameAndTemplate": "配置新项目的名称与模板",
+    "projectDetailsDescriptionNameAndLibraries": "配置新项目的名称与引用库",
+    "name": "项目名称",
+    "nameTextfieldPlaceholder": "请输入项目名称",
+    "nameTextfieldHelperText": "{{charCount}}/1024 个字符（至少 3 个字符）",
+    "projectTemplate": "项目模板",
+    "templatePlaceholder": "选择模板",
+    "templateHelperText": "选择模板以快速获得预定义的项目结构与初始内容",
+    "libraries": "模型库 (Libraries)",
+    "librariesDescription": "搜索并选择要作为引用导入到项目中的模型库",
+    "optional": "可选",
+    "cancel": "取消"
+  },
+  "newRepresentationArea": {
+    "createRepresentation": "新建视图 (Representation)",
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    },
+    "noAccessToCreateRepresentation": "您需要编辑权限才能创建视图",
+    "noRepresentations": "当前选中元素没有可用的视图",
+    "selectRepresentationToCreate": "选择要创建的视图"
+  },
+  "newRepresentationModal": {
+    "name": {
+      "helperText": "名称不能为空",
+      "label": "名称",
+      "placeholder": "请输入视图名称"
+    },
+    "submit": "创建",
+    "title": "新建视图 (Representation)",
+    "type": {
+      "label": "视图类型"
+    }
+  },
+  "newRepresentationTreeItemContextMenuContribution": {
+    "newRepresentation": "新建视图"
+  },
+  "newRootObjectModal": {
+    "domain": {
+      "label": "领域 (Domain)"
+    },
+    "submit": "创建",
+    "suggestedType": {
+      "label": "仅显示推荐的根元素类型"
+    },
+    "title": "新建根对象 (Root Object)",
+    "type": {
+      "label": "对象类型"
+    }
+  },
+  "newRootObjectTreeItemContextMenuContribution": {
+    "newObject": "新建对象"
+  },
+  "projectActionButton": {
+    "more": "更多"
+  },
+  "projectImagesSettings": {
+    "empty": "暂无项目图片，请先上传一张",
+    "title": "项目图片",
+    "upload": "上传"
+  },
+  "projectTemplatesModal": {
+    "messages": {
+      "loading": "加载中..."
+    },
+    "selectProjectTemplate": "选择项目模板"
+  },
+  "renameImageModal": {
+    "name": {
+      "helperText": "名称至少包含 3 个字符",
+      "label": "名称",
+      "placeholder": "请输入新图片名称"
+    },
+    "submit": "重命名",
+    "title": "重命名图片"
+  },
+  "renameProjectModal": {
+    "name": {
+      "helperText": "名称为必填项，且不能超过 1024 个字符",
+      "label": "名称",
+      "placeholder": "请输入新项目名称"
+    },
+    "submit": "重命名",
+    "title": "重命名项目"
+  },
+  "representationsArea": {
+    "openRepresentation": "打开已有视图",
+    "selectRepresentationToOpen": "选择要打开的视图"
+  },
+  "uploadDocumentModal": {
+    "cancel": "关闭",
+    "title": "上传新模型 (.sysml / XMI)"
+  },
+  "uploadDocumentModalContribution": {
+    "uploadModel": "上传模型"
+  },
+  "uploadImageModal": {
+    "label": {
+      "label": "标签",
+      "placeholder": "图片标签"
+    },
+    "submit": "上传",
+    "title": "上传新图片"
+  },
+  "uploadProjectView": {
+    "description": "从已有项目压缩包导入",
+    "submit": "上传",
+    "title": "上传项目"
+  },
+  "useCreateDocument": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "useCreateProjectFromTemplate": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "useDeleteProject": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "useRenameProject": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "navigationBarMenu": {
+    "libraries": "模型库 (Libraries)",
+    "projects": "项目 (Projects)",
+    "help": "帮助文档"
+  },
+  "uploadProjectCard": {
+    "title": "+ 上传项目",
+    "description": "从已有项目文件开始"
+  },
+  "newProjectCard": {
+    "title": "+ 空白项目",
+    "description": "创建一个新的空白项目"
+  },
+  "showAllProjectTemplatesCard": {
+    "title": "查看全部模板",
+    "description": "浏览所有可用项目模板"
+  },
+  "duplicateProjectMenuItem": {
+    "duplicate": "复制项目"
+  },
+  "downloadProjectMenuItem": {
+    "download": "下载项目"
+  },
+  "deleteProjectMenuItem": {
+    "delete": "删除项目"
+  },
+  "renameProjectMenuItem": {
+    "rename": "重命名"
+  },
+  "shareProjectMenuItem": {
+    "share": "分享"
+  },
+  "projectSettingsMenuItem": {
+    "settings": "项目设置"
+  },
+  "shareProjectModal": {
+    "title": "分享项目",
+    "copiedIntoClipboard": "（已复制到剪贴板）"
+  },
+  "projectsTable": {
+    "actions": "操作"
+  },
+  "useProjectsTableColumns": {
+    "name": "名称"
+  },
+  "cursorBasedPagination": {
+    "rowsPerPage": "每页行数："
+  },
+  "librariesImportTable": {
+    "name": "名称",
+    "version": "版本",
+    "createdOn": "创建时间",
+    "namespace": "命名空间 (Namespace)",
+    "description": "描述"
+  },
+  "updateLibraryTable": {
+    "name": "名称",
+    "version": "版本",
+    "createdOn": "创建时间",
+    "namespace": "命名空间 (Namespace)",
+    "description": "描述"
+  },
+  "libraryBrowserView": {
+    "libraries": "模型库 (Libraries)"
+  },
+  "librariesTable": {
+    "name": "名称",
+    "version": "版本",
+    "createdOn": "创建时间",
+    "namespace": "命名空间 (Namespace)",
+    "description": "描述"
+  },
+  "detailsView": {
+    "noObjectSelected": "未选中任何对象"
+  },
+  "synchronizationButton": {
+    "tooltipPinned": "已固定。点击以跟随全局选中项。",
+    "tooltipUnpinned": "未固定。点击以将视图固定到当前选中项。"
+  },
+  "searchQueryInput": {
+    "searchInAttributes": "在属性中搜索",
+    "searchInLibraries": "在模型库中搜索",
+    "search": "搜索",
+    "clearAll": "全部清除",
+    "matchCase": "区分大小写",
+    "matchWholeWord": "全字匹配",
+    "useRegularExpression": "使用正则表达式",
+    "clearText": "清除文本",
+    "launchSearchPlaceholder": "按 Ctrl+Enter 开始搜索"
+  },
+  "searchResults": {
+    "searchInProgress": "正在搜索...",
+    "noSearchLaunchedYet": "尚未执行搜索。",
+    "resultsFor_one": "找到 {{count}} 条关于“{{query}}”的结果",
+    "resultsFor_other": "找到 {{count}} 条关于“{{query}}”的结果"
+  },
+  "matchRow": {
+    "iconOverlayAlt": "对象图标"
+  },
+  "ageIndicator": {
+    "lessThanAMinute": "不足 1 分钟",
+    "minutes": "{{minutes}} 分钟",
+    "hours": "{{hours}} 小时",
+    "days": "{{days}} 天",
+    "performedAgo": "执行于 {{age}} 前"
+  },
+  "expressionArea": {
+    "expression": "表达式 (Expression)",
+    "executeExpression": "执行表达式",
+    "executeExpressionTooltip": "点击此按钮或在下方输入框聚焦时按 {{key}} + Enter 执行表达式",
+    "texfieldPlaceholder": "输入表达式开始求值"
+  },
+  "objectExpressionResultViewer": {
+    "oneObjectReturned": "返回了 1 个对象",
+    "iconOverlayAlt": "对象图标"
+  },
+  "objectRow": {
+    "iconOverlayAlt": "对象图标"
+  },
+  "objectsExpressionResultViewer": {
+    "objectsReturned_one": "返回了包含 {{count}} 个对象的集合",
+    "objectsReturned_other": "返回了包含 {{count}} 个对象的集合"
+  },
+  "booleanExpressionResultViewer": {
+    "oneBooleanReturned": "返回了 1 个布尔值"
+  },
+  "stringsExpressionResultViewer": {
+    "stringsReturned_one": "返回了包含 {{count}} 个字符串的集合",
+    "stringsReturned_other": "返回了包含 {{count}} 个字符串的集合"
+  },
+  "stringExpressionResultViewer": {
+    "stringReturned": "返回了 1 个字符串"
+  },
+  "intExpressionResultViewer": {
+    "intReturned": "返回了 1 个整数"
+  },
+  "voidExpressionResultViewer": {
+    "voidReturned": "此表达式求值未返回任何值"
+  },
+  "resultArea": {
+    "unsupportedResult": "不支持显示此表达式的返回结果类型",
+    "evaluationResult": "求值结果"
+  },
+  "exportResultButton": {
+    "exportAsCsv": "导出为 CSV"
+  },
+  "relatedViewsView": {
+    "noObjectSelected": "未选中任何对象"
+  },
+  "expandAllTreeItemContextMenuContribution": {
+    "expandAll": "全部展开"
+  },
+  "collapseAllTreeItemContextMenuContribution": {
+    "collapseAll": "全部折叠"
+  },
+  "showInSection": {
+    "showInTarget": "在 {{target}} 中显示",
+    "showIn": "定位显示",
+    "noAvailableTargets": "无可用目标"
+  },
+  "messageProvider": {
+    "unexpectedError": "发生意外错误，请联系管理员获取更多信息",
+    "notFound": "未找到您访问的内容"
+  },
+  "errorView": {
+    "title": "错误 {{code}}",
+    "backToHomepage": "返回首页"
+  },
+  "navigationBarIcon": {
+    "backToHomepage": "返回首页"
+  },
+  "relatedElementsView": {
+    "noObjectSelected": "未选中任何对象"
+  },
+  "siriusWebFooter": {
+    "poweredBy": "技术驱动"
+  },
+  "siriusWebManageVisibilityNodeAction": {
+    "manageVisibility": "管理可见性"
+  },
+  "projectGeneralSettingsView": {
+    "clientSettings": "当前项目的客户端设置",
+    "enableConfirmationDialogs": "启用操作确认弹窗",
+    "enableConfirmationDialogsDescription": "在删除元素或执行关键操作前显示确认提示。此设置保存在本地浏览器中。",
+    "enableConfirmationDialogsTooltip": "启用后，删除元素或执行不可撤销的关键操作前将弹出确认对话框。",
+    "pageTitle": "设置",
+    "personalBadge": "个人",
+    "sectionDescription": "您的个人偏好设置（保存在当前浏览器中）",
+    "title": "常规设置"
+  },
+  "viewsExplorerView": {
+    "noRepresentation": "暂无可用视图"
+  }
+}

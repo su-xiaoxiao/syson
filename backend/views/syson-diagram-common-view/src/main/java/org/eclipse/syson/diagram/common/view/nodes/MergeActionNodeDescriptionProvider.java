@@ -49,7 +49,7 @@ public class MergeActionNodeDescriptionProvider extends AbstractControlNodeActio
 
     @Override
     protected String getRemoveToolLabel() {
-        return "Remove Merge";
+        return "移除 合并节点 (Merge)";
     }
 
     @Override

@@ -43,7 +43,7 @@ public class RedefineNestedFeatureToolProvider implements INodeToolProvider {
                 .build();
 
         return this.diagramBuilderHelper.newNodeTool()
-                .name("Redefine a nested feature")
+                .name("重定义嵌套特征 (Redefine)")
                 .iconURLsExpression("/icons/full/obj16/Redefinition.svg")
                 .dialogDescription(this.getSelectionDialogDescription())
                 .body(this.viewBuilderHelper.newChangeContext()

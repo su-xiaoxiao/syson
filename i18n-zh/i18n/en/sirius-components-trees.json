@@ -1,0 +1,32 @@
+{
+  "deleteMenuItem": {
+    "delete": "删除"
+  },
+  "renameMenuItem": {
+    "rename": "重命名"
+  },
+  "treeFiltersMenu": {
+    "filters": "筛选器"
+  },
+  "treeItemDirectEditInput": {
+    "enterNewValue": "输入新值",
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "revealSelectionButton": {
+    "tooltip": "定位选中元素",
+    "tooltipLoading": "定位选中元素（加载详情中...）",
+    "tooltipWithMoreLabels": "选中 {{labels}}（及其他 {{count}} 项）",
+    "tooltipWithLabels": "选中 {{labels}}"
+  },
+  "treeItemContextMenu": {
+    "showInTarget": "在 {{target}} 中显示"
+  },
+  "treePalette": {
+    "showIn": "定位显示"
+  },
+  "filterButton": {
+    "filter": "筛选"
+  }
+}

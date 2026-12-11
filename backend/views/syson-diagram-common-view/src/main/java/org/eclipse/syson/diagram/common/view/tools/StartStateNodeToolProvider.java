@@ -42,7 +42,7 @@ public class StartStateNodeToolProvider extends AbstractFreeFormCompartmentNodeT
 
     @Override
     protected String getLabel() {
-        return "New Start State";
+        return "新建 初始状态 (Start State)";
     }
 
     @Override

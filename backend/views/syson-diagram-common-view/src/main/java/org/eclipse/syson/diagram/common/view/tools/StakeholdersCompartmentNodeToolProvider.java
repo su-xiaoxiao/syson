@@ -64,7 +64,7 @@ public class StakeholdersCompartmentNodeToolProvider extends AbstractCompartment
 
     @Override
     protected String getNodeToolName() {
-        return "New Stakeholder";
+        return "新建 干系人 (Stakeholder)";
     }
 
     @Override

@@ -40,7 +40,7 @@ public class ReferenceUsageCompartmentNodeToolProvider extends AbstractCompartme
 
     @Override
     protected String getNodeToolName() {
-        return "New Reference";
+        return "新建 引用 (Reference)";
     }
 
     @Override

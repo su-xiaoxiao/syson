@@ -56,7 +56,7 @@ public class AcceptActionPortUsageReceiverToolNodeProvider implements INodeToolP
                 .children(creationPayloadServiceCall)
                 .build();
 
-        return builder.name("New Port as Receiver")
+        return builder.name("新建 接收端口 (Port as Receiver)")
                 .iconURLsExpression("/icons/full/obj16/" + SysmlPackage.eINSTANCE.getPortUsage().getName() + ".svg")
                 .body(rootChangContext)
                 .preconditionExpression(ServiceMethod.of0(DiagramQueryAQLService::isEmptyAcceptActionUsageReceiver).aqlSelf())

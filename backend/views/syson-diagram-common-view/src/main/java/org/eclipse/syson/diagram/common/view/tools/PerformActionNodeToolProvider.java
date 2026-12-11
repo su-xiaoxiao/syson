@@ -42,7 +42,7 @@ public class PerformActionNodeToolProvider extends AbstractCompartmentNodeToolPr
 
     @Override
     protected String getNodeToolName() {
-        return "New Perform Action";
+        return "新建 执行动作 (Perform Action)";
     }
 
     @Override

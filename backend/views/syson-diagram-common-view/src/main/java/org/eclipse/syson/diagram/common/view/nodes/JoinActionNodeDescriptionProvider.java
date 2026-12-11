@@ -44,7 +44,7 @@ public class JoinActionNodeDescriptionProvider extends AbstractControlNodeAction
 
     @Override
     protected String getRemoveToolLabel() {
-        return "Remove Join";
+        return "移除 汇合节点 (Join)";
     }
 
     @Override

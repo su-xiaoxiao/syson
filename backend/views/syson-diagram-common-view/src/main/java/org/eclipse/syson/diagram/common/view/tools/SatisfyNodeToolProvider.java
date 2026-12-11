@@ -73,7 +73,7 @@ public class SatisfyNodeToolProvider implements INodeToolProvider {
                 .build();
 
         return this.diagramBuilderHelper.newNodeTool()
-                .name("New Satisfy")
+                .name("新建 满足需求 (Satisfy)")
                 .iconURLsExpression("/icons/full/obj16/SatisfyRequirementUsage.svg")
                 .dialogDescription(selectionDialog)
                 .body(applyNewSatisfyTool)

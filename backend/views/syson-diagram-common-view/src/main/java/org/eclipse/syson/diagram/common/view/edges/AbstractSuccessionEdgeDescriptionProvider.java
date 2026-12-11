@@ -119,7 +119,7 @@ public abstract class AbstractSuccessionEdgeDescriptionProvider extends Abstract
                 .build();
 
         return this.diagramBuilderHelper.newLabelEditTool()
-                .name("Edit Succession Label")
+                .name("编辑顺序流标签 (Edit Succession)")
                 .body(changeContext)
                 .build();
     }

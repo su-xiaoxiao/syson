@@ -82,7 +82,7 @@ public class AssumeConstraintNodeToolProvider implements INodeToolProvider {
     }
 
     private String getToolName() {
-        return "New Assume constraint";
+        return "新建 假设约束 (Assume constraint)";
     }
 
     private DialogDescription getDialogDescription() {

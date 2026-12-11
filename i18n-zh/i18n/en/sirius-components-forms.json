@@ -1,0 +1,72 @@
+{
+  "buttonPropertySection": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "checkboxPropertySection": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "listPropertySection": {
+    "none": "无",
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "multiSelectPropertySection": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "radioPropertySection": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "richTextPropertySection": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "selectPropertySection": {
+    "none": "无",
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "sliderPropertySection": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "splitButtonPropertySection": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "treeItem": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "treePropertySection": {
+    "none": "无"
+  },
+  "toolbarAction": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "formRepresentation": {
+    "formDoesNotExist": "该表单已不存在"
+  },
+  "imagePropertySection": {
+    "noImage": "无图片"
+  },
+  "helpTooltip": {
+    "errorWhileLoadingHelpText": "加载帮助信息失败：{{error}}",
+    "noHelpProvided": "暂无帮助说明"
+  }
+}

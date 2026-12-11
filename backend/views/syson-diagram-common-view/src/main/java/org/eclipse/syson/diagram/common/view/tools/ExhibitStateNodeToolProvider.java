@@ -148,28 +148,24 @@ public class ExhibitStateNodeToolProvider implements INodeToolProvider {
     }
 
     private String getToolLabel() {
-        StringBuilder builder = new StringBuilder("New Exhibit ");
-
         if (this.isParallel) {
-            builder.append("Parallel ");
+            return "新建 并行展示状态 (Exhibit Parallel State)";
         }
-
-        builder.append("State");
-        return builder.toString();
+        return "新建 展示状态 (Exhibit State)";
     }
 
     private String getDescriptionExpression() {
         if (this.isParallel) {
-            return "Create a parallel Exhibit State:";
+            return "创建并行展示状态 (Parallel Exhibit State)：";
         }
-        return "Create an Exhibit State:";
+        return "创建展示状态 (Exhibit State)：";
     }
 
     private String getWithSelectionActionLabelExpression() {
         if (this.isParallel) {
-            return "Create a parallel Exhibit State associated with the existing State";
+            return "创建并行展示状态 (Parallel Exhibit State)";
         }
-        return "Create an Exhibit State associated with the existing State";
+        return "创建展示状态 (Exhibit State)";
     }
 
     private String getSelectionRequiredWithSelectionStatusMessageExpression() {

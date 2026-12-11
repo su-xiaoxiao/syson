@@ -128,7 +128,7 @@ public abstract class AbstractDependencyEdgeDescriptionProvider extends Abstract
                 .build();
 
         return this.diagramBuilderHelper.newLabelEditTool()
-                .name("Edit Dependency Label")
+                .name("编辑依赖标签 (Edit Dependency)")
                 .body(changeContext)
                 .build();
     }

@@ -63,7 +63,7 @@ public class ActorCompartmentNodeToolProvider extends AbstractCompartmentNodeToo
 
     @Override
     protected String getNodeToolName() {
-        return "New Actor";
+        return "新建 参与者 (Actor)";
     }
 
     @Override

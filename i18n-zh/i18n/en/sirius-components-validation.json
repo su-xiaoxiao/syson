@@ -1,0 +1,7 @@
+{
+  "validationView": {
+    "diagnosticCount_one": "{{count}} 条校验诊断",
+    "diagnosticCount_other": "{{count}} 条校验诊断",
+    "noDiagnostic": "暂无校验诊断信息"
+  }
+}

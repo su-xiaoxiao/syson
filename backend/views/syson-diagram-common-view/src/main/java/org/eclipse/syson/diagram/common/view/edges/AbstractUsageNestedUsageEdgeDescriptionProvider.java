@@ -142,7 +142,7 @@ public abstract class AbstractUsageNestedUsageEdgeDescriptionProvider extends Ab
                 .expression(ServiceMethod.of0(DiagramMutationAQLService::moveToClosestContainingPackage).aql(org.eclipse.sirius.components.diagrams.description.EdgeDescription.SEMANTIC_EDGE_TARGET));
 
         return this.diagramBuilderHelper.newDeleteTool()
-                .name("Delete from Model")
+                .name("从模型中删除 (Delete from Model)")
                 .body(changeContext.build())
                 .build();
     }
@@ -154,7 +154,7 @@ public abstract class AbstractUsageNestedUsageEdgeDescriptionProvider extends Ab
                         "newLabel"));
 
         return this.diagramBuilderHelper.newLabelEditTool()
-                .name("Edit")
+                .name("编辑标签 (Edit)")
                 .initialDirectEditLabelExpression(
                         ServiceMethod.of0(DiagramQueryAQLService::getMultiplicityLabel).aql(org.eclipse.sirius.components.diagrams.description.EdgeDescription.SEMANTIC_EDGE_TARGET))
                 .body(callEditService.build()).build();

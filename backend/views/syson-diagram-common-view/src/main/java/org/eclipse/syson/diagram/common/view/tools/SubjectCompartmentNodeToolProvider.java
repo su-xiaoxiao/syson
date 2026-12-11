@@ -62,7 +62,7 @@ public class SubjectCompartmentNodeToolProvider extends AbstractCompartmentNodeT
 
     @Override
     protected String getNodeToolName() {
-        return "New Subject";
+        return "新建 主题对象 (Subject)";
     }
 
     @Override

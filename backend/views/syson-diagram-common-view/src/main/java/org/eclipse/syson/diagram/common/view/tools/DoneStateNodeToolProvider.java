@@ -42,7 +42,7 @@ public class DoneStateNodeToolProvider extends AbstractFreeFormCompartmentNodeTo
 
     @Override
     protected String getLabel() {
-        return "New Done State";
+        return "新建 终止状态 (Done State)";
     }
 
     @Override

@@ -65,25 +65,25 @@ public class SysONExplorerTreeItemContextMenuEntryProvider implements ITreeItemP
 
     public static final String NEW_OBJECTS_FROM_TEXT_MENU_ENTRY_CONTRIBUTION_ID = "newObjectsFromText";
 
-    public static final String NEW_OBJECTS_FROM_TEXT_MENU_ENTRY_LABEL = "New objects from text";
+    public static final String NEW_OBJECTS_FROM_TEXT_MENU_ENTRY_LABEL = "从文本新建对象 (New objects from text)";
 
     public static final String OPEN_TEXTUAL_EDITOR_MENU_ENTRY_CONTRIBUTION_ID = "openTextualEditor";
 
     public static final String CREATE_EXPRESSION_MENU_ENTRY_CONTRIBUTION_ID = "createExpression";
 
-    public static final String CREATE_EXPRESSION_MENU_ENTRY_LABEL = "Create Expression";
+    public static final String CREATE_EXPRESSION_MENU_ENTRY_LABEL = "创建表达式 (Create Expression)";
 
     public static final String EDIT_EXPRESSION_MENU_ENTRY_CONTRIBUTION_ID = "editExpression";
 
-    public static final String EDIT_EXPRESSION_MENU_ENTRY_LABEL = "Edit Expression";
+    public static final String EDIT_EXPRESSION_MENU_ENTRY_LABEL = "编辑表达式 (Edit Expression)";
 
     public static final String DELETE_EXPRESSION_MENU_ENTRY_CONTRIBUTION_ID = "deleteExpression";
 
-    public static final String DELETE_EXPRESSION_MENU_ENTRY_LABEL = "Delete Expression";
+    public static final String DELETE_EXPRESSION_MENU_ENTRY_LABEL = "删除表达式 (Delete Expression)";
 
     public static final String DELETE_WITH_IMPACT_ANALYSIS_MENU_ENTRY_ID = "deleteWithImpactAnalysis";
 
-    public static final String DELETE_WITH_IMPACT_ANALYSIS_MENU_ENTRY_LABEL = "Delete with impact analysis";
+    public static final String DELETE_WITH_IMPACT_ANALYSIS_MENU_ENTRY_LABEL = "删除并分析影响 (Delete with impact analysis)";
 
     private final IObjectSearchService objectSearchService;
 
@@ -177,7 +177,7 @@ public class SysONExplorerTreeItemContextMenuEntryProvider implements ITreeItemP
                 entries.add(new SingleClickTreeItemTool(ExplorerTreeItemContextMenuEntryProvider.NEW_ROOT_OBJECT, this.messageService.treeToolNewObject(), List.of(), false, List.of()));
             }
             if (this.textualEditorEnabled && resource.getContents().stream().anyMatch(Element.class::isInstance)) {
-                entries.add(new SingleClickTreeItemTool(OPEN_TEXTUAL_EDITOR_MENU_ENTRY_CONTRIBUTION_ID, "Open in Textual Editor", List.of(), false, List.of()));
+                entries.add(new SingleClickTreeItemTool(OPEN_TEXTUAL_EDITOR_MENU_ENTRY_CONTRIBUTION_ID, "在文本编辑器中打开 (Textual Editor)", List.of(), false, List.of()));
             }
             entries.add(new SingleClickTreeItemTool(ExplorerTreeItemContextMenuEntryProvider.DOWNLOAD_DOCUMENT, this.messageService.treeToolDownload(), List.of(), false, List.of()));
             return entries;

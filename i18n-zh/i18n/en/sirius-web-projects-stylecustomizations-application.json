@@ -1,0 +1,10 @@
+{
+  "projectAppearancesSettings": {
+    "title": "外观样式",
+    "description": "启用或禁用样式自定义，以更改视图中元素的外观表现"
+  },
+  "styleCustomizationTable": {
+    "name": "名称",
+    "description": "描述"
+  }
+}

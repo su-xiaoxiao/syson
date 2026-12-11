@@ -39,7 +39,7 @@ public class ParameterCompartmentNodeToolProvider extends AbstractCompartmentNod
 
     @Override
     protected String getNodeToolName() {
-        String toolName = "New Parameter";
+        String toolName = "新建 参数 (Parameter)";
         if (FeatureDirectionKind.IN == this.direction) {
             toolName += " In";
         } else if (FeatureDirectionKind.INOUT == this.direction) {

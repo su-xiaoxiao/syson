@@ -46,7 +46,7 @@ public class JoinActionNodeToolProvider extends AbstractFreeFormCompartmentNodeT
 
     @Override
     protected String getLabel() {
-        return "New Join";
+        return "新建 汇合节点 (Join)";
     }
 
     @Override

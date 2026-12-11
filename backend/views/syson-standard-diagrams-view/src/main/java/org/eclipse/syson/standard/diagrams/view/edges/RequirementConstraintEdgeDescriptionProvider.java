@@ -108,7 +108,7 @@ public class RequirementConstraintEdgeDescriptionProvider extends AbstractEdgeDe
                 );
 
         return this.diagramBuilderHelper.newDeleteTool()
-                .name("Delete from Model")
+                .name("从模型中删除 (Delete from Model)")
                 .body(referenceSubsetting.build())
                 .build();
     }

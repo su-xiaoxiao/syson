@@ -1,0 +1,227 @@
+{
+  "arrangeAllButton": {
+    "arrangeMenu": "自动排列元素"
+  },
+  "diagramDirectEditInput": {
+    "enterNewValue": "输入新值",
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "diagramToolbar": {
+    "exitFullScreen": "退出全屏模式",
+    "exitSnapToGrid": "关闭网格吸附",
+    "fitToScreen": "自适应画布",
+    "hideHelperLines": "隐藏辅助对齐线",
+    "hideMiniMap": "隐藏缩略图",
+    "revealFaded": "恢复淡化元素",
+    "revealHidden": "显示隐藏元素",
+    "shareDiagram": "分享视图",
+    "showHelperLines": "显示辅助对齐线",
+    "showMiniMap": "显示缩略图",
+    "toggleFullScreen": "切换全屏模式",
+    "toggleSnapToGrid": "开启网格吸附",
+    "unpinAll": "取消固定全部元素",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "expand": "展开工具栏",
+    "collapse": "收起工具栏"
+  },
+  "filterSelectionToolbarButton": {
+    "filterSelectedElement": "管理选中项",
+    "noAvailableTools": "无可用工具"
+  },
+  "exportImageButton": {
+    "exportDiagram": "导出视图为图片",
+    "experimentalFeature": "实验性"
+  },
+  "groupPalette": {
+    "layout": "布局",
+    "alignBottom": "底端对齐",
+    "alignCenter": "水平居中",
+    "alignLeft": "左对齐",
+    "alignMiddle": "垂直居中",
+    "alignRight": "右对齐",
+    "alignTop": "顶端对齐",
+    "arrangeInColumn": "按列排列",
+    "arrangeInGrid": "按网格排列",
+    "arrangeInRow": "按行排列",
+    "distributeHorizontal": "水平等距分布",
+    "distributeVertical": "垂直等距分布",
+    "fadeElements": "淡化元素",
+    "hideElements": "隐藏元素",
+    "justifyHorizontally": "水平对齐分布",
+    "justifyVertically": "垂直对齐分布",
+    "makeSameSize": "统一尺寸",
+    "pinElements": "固定元素"
+  },
+  "useDrop": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "useDropNodeMutation": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "useFadeDiagramElements": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "useHideDiagramElements": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "usePinDiagramElements": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "useReconnectEdge": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "useSynchronizeLayoutData": {
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    }
+  },
+  "revealSelectionInDiagramButton": {
+    "tooltip": "定位选中元素",
+    "tooltipLoading": "定位选中元素（加载详情中...）",
+    "tooltipWithMoreLabels": "选中 {{labels}}（及其他 {{count}} 项）",
+    "tooltipWithLabels": "选中 {{labels}}"
+  },
+  "diagramSubscriptionProvider": {
+    "representationNotAvailable": "该视图已不可用"
+  },
+  "diagramPalette": {
+    "appearance": "外观样式",
+    "layout": "布局",
+    "showIn": "定位显示"
+  },
+  "resetMovedByUserTool": {
+    "resetMove": "重置位置"
+  },
+  "resetManuallyLaidOutHandlesTool": {
+    "resetHandles": "重置连接点"
+  },
+  "resetLabelPositionTool": {
+    "resetLabelPosition": "重置标签位置"
+  },
+  "fadeElementTool": {
+    "fadeElement": "淡化元素",
+    "unfadeElement": "取消淡化"
+  },
+  "adjustSizeTool": {
+    "adjustSize": "自适应大小",
+    "adjustElement": "调整元素"
+  },
+  "pinUnPinTool": {
+    "pinElement": "固定元素",
+    "unpinElement": "取消固定"
+  },
+  "resetEditedEdgePathTool": {
+    "resetPath": "重置连线路径"
+  },
+  "manageVisibilityModalSearchField": {
+    "filterNodes": "筛选节点"
+  },
+  "manageVisibilityModalHeader": {
+    "manageVisibility": "管理可见性",
+    "close": "关闭"
+  },
+  "manageVisibilityModalMenuCheckBox": {
+    "all": "全部"
+  },
+  "labelAppearancePart": {
+    "hide": "隐藏",
+    "fontSize": "字号",
+    "italic": "斜体",
+    "bold": "加粗",
+    "underline": "下划线",
+    "strikeThrough": "删除线",
+    "borderColor": "边框颜色",
+    "borderRadius": "边框圆角",
+    "borderSize": "边框粗细",
+    "borderLineStyle": "边框线型",
+    "labelColor": "标签颜色",
+    "background": "背景色",
+    "solid": "实线",
+    "dash": "虚线",
+    "dot": "点线",
+    "dashDot": "点划线"
+  },
+  "rectangularNodeAppearanceSection": {
+    "insideLabel": "内部标签",
+    "outsideMiddleLabel": "外部居中标签"
+  },
+  "imageNodeAppearanceSection": {
+    "insideLabel": "内部标签",
+    "outsideMiddleLabel": "外部居中标签"
+  },
+  "ellipseNodeAppearanceSection": {
+    "insideLabel": "内部标签"
+  },
+  "rectangularNodePart": {
+    "background": "背景色",
+    "borderColor": "边框颜色",
+    "borderRadius": "边框圆角",
+    "borderSize": "边框粗细",
+    "borderLineStyle": "边框线型",
+    "solid": "实线",
+    "dash": "虚线",
+    "dot": "点线",
+    "dashDot": "点划线"
+  },
+  "paletteAppearanceSection": {
+    "appearance": "外观样式",
+    "noAppearanceEditorAvailableForThisStyleOfElement": "此类型元素暂不支持外观编辑"
+  },
+  "edgeAppearancePart": {
+    "solid": "实线",
+    "dash": "虚线",
+    "dot": "点线",
+    "dashDot": "点划线",
+    "diamond": "空心菱形",
+    "fillDiamond": "实心菱形",
+    "inputArrow": "输入箭头",
+    "inputArrowWithDiamond": "输入箭头+空心菱形",
+    "inputArrowWithFillDiamond": "输入箭头+实心菱形",
+    "inputClosedArrow": "输入空心三角",
+    "inputFillClosedArrow": "输入实心三角",
+    "none": "无",
+    "outputArrow": "输出箭头",
+    "outputClosedArrow": "输出空心三角",
+    "outputFillClosedArrow": "输出实心三角",
+    "circle": "空心圆",
+    "fillCircle": "实心圆",
+    "crossedCircle": "十字圆",
+    "closedArrowWithVerticalBar": "带竖线空心箭头",
+    "closedArrowWithDots": "双点空心箭头",
+    "closedArrowWith4Dots": "四点空心箭头",
+    "manhattan": "正交折线 (Manhattan)",
+    "smartManhattan": "智能正交折线",
+    "oblique": "直线 (Oblique)",
+    "color": "颜色",
+    "size": "线宽",
+    "lineStyle": "线型",
+    "sourceArrow": "起点箭头",
+    "targetArrow": "终点箭头",
+    "edgeType": "连线类型"
+  },
+  "edgeAppearanceSection": {
+    "beginLabel": "起点标签",
+    "centerLabel": "居中标签",
+    "endLabel": "终点标签"
+  },
+  "connectorContextualMenu": {
+    "warnings": {
+      "noEdgeFound": "所选起点与终点之间没有可建立的关系连线"
+    }
+  }
+}

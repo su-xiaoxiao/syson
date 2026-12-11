@@ -124,7 +124,7 @@ public class ImportedPackageNodeDescriptionProvider extends AbstractNodeDescript
                 .expression(ServiceMethod.of0(DeleteService::deleteFromModel).aqlSelf());
 
         var deleteTool = this.diagramBuilderHelper.newDeleteTool()
-                .name("Delete from Model")
+                .name("从模型中删除 (Delete from Model)")
                 .body(changeContext.build());
 
         return this.diagramBuilderHelper.newNodePalette()

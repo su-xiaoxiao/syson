@@ -80,7 +80,7 @@ public class OccurrenceUsageSnapshotNodeToolProvider implements INodeToolProvide
                 .children(letNewSnapshot.build());
 
         return this.diagramBuilderHelper.newNodeTool()
-                .name("New Snapshot")
+                .name("新建 快照 (Snapshot)")
                 .iconURLsExpression("/icons/full/obj16/OccurrenceUsage.svg")
                 .body(letObjectToCreate.build())
                 .dialogDescription(this.getDescriptionDialog())

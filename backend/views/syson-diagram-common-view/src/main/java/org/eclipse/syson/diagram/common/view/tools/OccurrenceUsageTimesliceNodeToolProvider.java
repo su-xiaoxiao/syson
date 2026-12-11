@@ -80,7 +80,7 @@ public class OccurrenceUsageTimesliceNodeToolProvider implements INodeToolProvid
                 .children(letNewTimeSlice.build());
 
         return this.diagramBuilderHelper.newNodeTool()
-                .name("New Timeslice")
+                .name("新建 时间切片 (Timeslice)")
                 .iconURLsExpression("/icons/full/obj16/OccurrenceUsage.svg")
                 .body(letObjectToCreate.build())
                 .dialogDescription(this.getDescriptionDialog())

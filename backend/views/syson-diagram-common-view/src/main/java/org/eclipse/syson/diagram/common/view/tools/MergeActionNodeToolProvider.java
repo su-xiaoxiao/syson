@@ -46,7 +46,7 @@ public class MergeActionNodeToolProvider extends AbstractFreeFormCompartmentNode
 
     @Override
     protected String getLabel() {
-        return "New Merge";
+        return "新建 合并节点 (Merge)";
     }
 
     @Override

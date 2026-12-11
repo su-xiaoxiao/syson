@@ -1,0 +1,7 @@
+{
+  "selectionDialogActions": {
+    "defaultStatusMessage": "请在上方选择一个选项",
+    "defaultConfirmLabel": "确认选择",
+    "cancel": "取消"
+  }
+}

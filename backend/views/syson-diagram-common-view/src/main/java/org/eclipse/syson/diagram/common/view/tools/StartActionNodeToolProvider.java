@@ -46,7 +46,7 @@ public class StartActionNodeToolProvider extends AbstractFreeFormCompartmentNode
 
     @Override
     protected String getLabel() {
-        return "New Start Action";
+        return "新建 起始动作 (Start Action)";
     }
 
     @Override

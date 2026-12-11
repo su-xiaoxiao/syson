@@ -135,7 +135,7 @@ public abstract class AbstractFlowUsageEdgeDescriptionProvider extends AbstractE
                 .expression(ServiceMethod.of1(DiagramMutationAQLService::editEdgeCenterLabel).aqlSelf("newLabel"));
 
         return this.diagramBuilderHelper.newLabelEditTool()
-                .name("Edit")
+                .name("编辑标签 (Edit)")
                 .initialDirectEditLabelExpression(ServiceMethod.of0(DiagramQueryAQLService::getDefaultInitialDirectEditLabel).aqlSelf())
                 .body(callEditService.build())
                 .build();

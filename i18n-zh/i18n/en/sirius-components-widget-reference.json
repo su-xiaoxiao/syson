@@ -1,0 +1,43 @@
+{
+  "browseModal": {
+    "choices": "可选项",
+    "submit": "选择",
+    "title": "选择对象"
+  },
+  "createModal": {
+    "container": {
+      "label": "选择容器"
+    },
+    "domain": {
+      "label": "选择领域"
+    },
+    "submit": "创建",
+    "title": "创建对象",
+    "type": {
+      "label": "选择对象类型"
+    }
+  },
+  "filterableSortableList": {
+    "selected": "已选"
+  },
+  "transferModal": {
+    "choices": "可选项",
+    "close": "关闭",
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    },
+    "title": "编辑引用"
+  },
+  "valuedReferenceAutocomplete": {
+    "clear": "清除",
+    "close": "关闭",
+    "createObject": "创建对象",
+    "edit": "编辑",
+    "errors": {
+      "unexpected": "发生意外错误，请刷新页面重试"
+    },
+    "open": "打开",
+    "value": "值",
+    "values": "值列表"
+  }
+}

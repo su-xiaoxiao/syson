@@ -19,15 +19,15 @@ package org.eclipse.syson.diagram.common.view.services.description;
  */
 public class ToolConstants {
 
-    public static final String ANALYSIS = "Analysis";
+    public static final String ANALYSIS = "分析 (Analysis)";
 
-    public static final String BEHAVIOR = "Behavior";
+    public static final String BEHAVIOR = "行为 (Behavior)";
 
-    public static final String EXTENSION = "Extension";
+    public static final String EXTENSION = "扩展 (Extension)";
 
-    public static final String REQUIREMENTS = "Requirements";
+    public static final String REQUIREMENTS = "需求 (Requirements)";
 
-    public static final String STRUCTURE = "Structure";
+    public static final String STRUCTURE = "结构 (Structure)";
 
-    public static final String VIEW_AS = "View as";
+    public static final String VIEW_AS = "视图切换 (View as)";
 }

@@ -29,7 +29,7 @@ public class ConnectionDefinitionEndCompartmentNodeToolProvider extends Abstract
 
     @Override
     protected String getNodeToolName() {
-        return "New End";
+        return "新建 端点 (End)";
     }
 
     @Override

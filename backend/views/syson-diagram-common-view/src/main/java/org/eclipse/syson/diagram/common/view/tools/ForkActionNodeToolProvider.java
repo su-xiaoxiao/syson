@@ -46,7 +46,7 @@ public class ForkActionNodeToolProvider extends AbstractFreeFormCompartmentNodeT
 
     @Override
     protected String getLabel() {
-        return "New Fork";
+        return "新建 分叉节点 (Fork)";
     }
 
     @Override

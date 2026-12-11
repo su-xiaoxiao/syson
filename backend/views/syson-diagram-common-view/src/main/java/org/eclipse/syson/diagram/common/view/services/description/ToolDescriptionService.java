@@ -155,7 +155,7 @@ public class ToolDescriptionService {
      */
     public DiagramToolSection relatedElementsDiagramToolSection() {
         return this.diagramBuilderHelper.newDiagramToolSection()
-                .name("Related Elements")
+                .name("关联元素 (Related Elements)")
                 .nodeTools(this.addExistingElementsTool(false, false), this.addExistingElementsTool(true, false))
                 .build();
     }
@@ -169,7 +169,7 @@ public class ToolDescriptionService {
      */
     public NodeToolSection relatedElementsNodeToolSection(boolean nested) {
         return this.diagramBuilderHelper.newNodeToolSection()
-                .name("Related Elements")
+                .name("关联元素 (Related Elements)")
                 .nodeTools(this.addExistingElementsTool(false, nested), this.addExistingElementsTool(true, nested), this.addExistingConnectedElementsTool(false))
                 .build();
     }
@@ -181,7 +181,7 @@ public class ToolDescriptionService {
      */
     public NodeToolSection relatedElementsGroupToolSection() {
         return this.diagramBuilderHelper.newNodeToolSection()
-                .name("Related Elements")
+                .name("关联元素 (Related Elements)")
                 .nodeTools(this.addExistingElementsGroupTool(false), this.addExistingElementsGroupTool(true), this.addExistingConnectedElementsTool(true))
                 .build();
     }
@@ -209,14 +209,14 @@ public class ToolDescriptionService {
                 .expression(ServiceMethod.of0(UtilService::getViewUsageOwner).aqlSelf())
                 .children(addToExposedElements.build());
 
-        String title = "Add existing elements";
+        String title = "添加已有元素 (Add existing)";
         if (nested) {
-            title = "Add existing nested elements";
+            title = "添加已有嵌套元素 (nested)";
         }
 
         String iconURL = "/icons/AddExistingElements.svg";
         if (recursive) {
-            title += " (recursive)";
+            title += "（递归 recursive）";
             iconURL = "/icons/AddExistingElementsRecursive.svg";
         }
 
@@ -254,7 +254,7 @@ public class ToolDescriptionService {
                     + " and selectedNodes->forAll(n | " + precondition.substring(4) + ")";
         }
         return this.diagramBuilderHelper.newNodeTool()
-                .name("Add existing connected elements")
+                .name("添加已连接元素 (connected)")
                 .iconURLsExpression("/icons/AddReferencedElements.svg")
                 .preconditionExpression(precondition)
                 .body(this.viewBuilderHelper.newChangeContext()
@@ -267,10 +267,10 @@ public class ToolDescriptionService {
     }
 
     private NodeTool addExistingElementsGroupTool(boolean recursive) {
-        String title = "Add existing elements";
+        String title = "添加已有元素 (Add existing)";
         String iconURL = "/icons/AddExistingElements.svg";
         if (recursive) {
-            title += " (recursive)";
+            title += "（递归 recursive）";
             iconURL = "/icons/AddExistingElementsRecursive.svg";
         }
 
@@ -387,7 +387,7 @@ public class ToolDescriptionService {
      */
     public NodeToolSection buildEditSection(NodeTool... nodeTools) {
         return this.diagramBuilderHelper.newNodeToolSection()
-                .name("Edit")
+                .name("编辑标签 (Edit)")
                 .nodeTools(nodeTools)
                 .build();
     }

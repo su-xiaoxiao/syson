@@ -44,7 +44,7 @@ public class ForkActionNodeDescriptionProvider extends AbstractControlNodeAction
 
     @Override
     protected String getRemoveToolLabel() {
-        return "Remove Fork";
+        return "移除 分叉节点 (Fork)";
     }
 
     @Override

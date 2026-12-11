@@ -153,7 +153,7 @@ public abstract class AbstractControlNodeActionNodeDescriptionProvider extends A
                 .expression(ServiceMethod.of1(DiagramMutationAQLService::directEditNode).aqlSelf("newLabel"));
 
         var editTool = this.diagramBuilderHelper.newLabelEditTool()
-                .name("Edit")
+                .name("编辑标签 (Edit)")
                 .initialDirectEditLabelExpression(ServiceMethod.of0(DiagramQueryAQLService::getDefaultInitialDirectEditLabel).aqlSelf())
                 .body(callEditService.build());
 

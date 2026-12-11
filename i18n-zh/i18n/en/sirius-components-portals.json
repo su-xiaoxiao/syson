@@ -1,0 +1,12 @@
+{
+  "portalToolbar": {
+    "exitFullscreen": "退出全屏模式",
+    "toggleFullscreen": "切换全屏模式",
+    "sharePortal": "分享门户",
+    "editPortalConfiguration": "编辑门户配置",
+    "editRepresentations": "编辑视图"
+  },
+  "representationFrame": {
+    "unknownRepresentationKind": "未知视图类型"
+  }
+}

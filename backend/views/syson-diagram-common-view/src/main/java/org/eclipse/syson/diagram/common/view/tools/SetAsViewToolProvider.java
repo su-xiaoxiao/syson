@@ -44,8 +44,15 @@ public class SetAsViewToolProvider implements INodeToolProvider {
 
     @Override
     public NodeTool create(IViewDiagramElementFinder cache) {
+        String displayLabel = switch (this.label) {
+            case "General View" -> "通用视图 (General View)";
+            case "Interconnection View" -> "互联视图 (Interconnection)";
+            case "Action Flow View", "ActionFlow View" -> "动作流视图 (ActionFlow)";
+            case "State Transition View", "StateTransition View" -> "状态转换视图 (StateTransition)";
+            default -> this.label;
+        };
         return this.diagramBuilderHelper.newNodeTool()
-                .name(this.label)
+                .name(displayLabel)
                 .iconURLsExpression("/icons/full/obj16/ViewUsage.svg")
                 .body(this.viewBuilderHelper.newChangeContext()
                         .expression(ServiceMethod.of1(ModelMutationElementService::setAsView).aqlSelf(this.viewDefinition))

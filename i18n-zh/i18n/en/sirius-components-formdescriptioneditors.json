@@ -1,0 +1,37 @@
+{
+  "selectWidget": {
+    "none": "无",
+    "value1Label": "值 1",
+    "value2Label": "值 2",
+    "value3Label": "值 3"
+  },
+  "treeWidget": {
+    "modelBrowser": "模型浏览器",
+    "item1": "条目 1",
+    "item2": "条目 2",
+    "item1.1": "条目 1.1",
+    "item2.1": "条目 2.1",
+    "item2.2": "条目 2.2"
+  },
+  "richTextWidget": {
+    "richTextDocument": "富文本文档",
+    "yourRichText": "您的<b>富文本</b>。"
+  },
+  "listWidget": {
+    "value1Label": "值 1",
+    "value2Label": "值 2",
+    "value3Label": "值 3"
+  },
+  "formDescriptionEditorRepresentation": {
+    "pages": "页面",
+    "page": "页面",
+    "groups": "分组",
+    "group": "分组",
+    "controls": "控件",
+    "for": "循环 (For)",
+    "if": "条件 (If)",
+    "widgets": "组件",
+    "descriptionDoesNotExist": "表单描述编辑器不存在",
+    "form": "表单"
+  }
+}

@@ -131,7 +131,7 @@ public abstract class AbstractEdgeDescriptionProvider implements IEdgeDescriptio
      */
     protected DeleteTool getEdgeDeleteTool() {
         return this.diagramBuilderHelper.newDeleteTool()
-                .name("Delete from Model")
+                .name("从模型中删除 (Delete from Model)")
                 .body(this.viewBuilderHelper.newChangeContext()
                         .expression(ServiceMethod.of0(DeleteService::deleteFromModel).aqlSelf())
                         .build())
@@ -174,7 +174,7 @@ public abstract class AbstractEdgeDescriptionProvider implements IEdgeDescriptio
         var builder = this.diagramBuilderHelper.newSourceEdgeEndReconnectionTool();
 
         return builder
-                .name("Reconnect Source")
+                .name("重连起点 (Reconnect Source)")
                 .body(this.getSourceReconnectToolBody().build())
                 .preconditionExpression(this.getSourceReconnectToolPreconditionExpression())
                 .build();
@@ -184,7 +184,7 @@ public abstract class AbstractEdgeDescriptionProvider implements IEdgeDescriptio
         var builder = this.diagramBuilderHelper.newTargetEdgeEndReconnectionTool();
 
         return builder
-                .name("Reconnect Target")
+                .name("重连终点 (Reconnect Target)")
                 .body(this.getTargetReconnectToolBody().build())
                 .preconditionExpression(this.getTargetReconnectToolPreconditionExpression())
                 .build();

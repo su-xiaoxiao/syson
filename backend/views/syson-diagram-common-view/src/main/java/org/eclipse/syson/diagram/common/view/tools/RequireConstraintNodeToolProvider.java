@@ -82,7 +82,7 @@ public class RequireConstraintNodeToolProvider implements INodeToolProvider {
     }
 
     private String getToolName() {
-        return "New Require constraint";
+        return "新建 必需约束 (Require constraint)";
     }
 
     private DialogDescription getDialogDescription() {

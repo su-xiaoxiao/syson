@@ -106,7 +106,7 @@ public abstract class AbstractNodeDescriptionProvider implements INodeDescriptio
 
     protected NodeTool getDeleteFromDiagramTool() {
         return this.diagramBuilderHelper.newNodeTool()
-                .name("Delete from Diagram")
+                .name("仅从图中移除 (Delete from Diagram)")
                 .iconURLsExpression("/images/graphicalDelete.svg")
                 .body(this.diagramBuilderHelper.newDeleteView()
                         .children(this.viewBuilderHelper.newChangeContext()
@@ -125,7 +125,7 @@ public abstract class AbstractNodeDescriptionProvider implements INodeDescriptio
      */
     protected NodeTool getDuplicateElementAndNodeTool() {
         return this.diagramBuilderHelper.newNodeTool()
-                .name("Duplicate Element")
+                .name("复制元素 (Duplicate)")
                 .iconURLsExpression("/images/content_copy.svg")
                 .preconditionExpression(AQLConstants.AQL + "self.oclIsKindOf(sysml::Element) and (not self.oclIsKindOf(sysml::Relationship)"
                         + " or self.oclIsKindOf(sysml::Usage) or self.oclIsKindOf(sysml::Definition))")
@@ -148,7 +148,7 @@ public abstract class AbstractNodeDescriptionProvider implements INodeDescriptio
      */
     protected NodeTool getDuplicateElementsAndNodesTool() {
         return this.diagramBuilderHelper.newNodeTool()
-                .name("Duplicate Element")
+                .name("复制元素 (Duplicate)")
                 .iconURLsExpression("/images/content_copy.svg")
                 .preconditionExpression(AQLConstants.AQL
                         + "selectedNodes->notEmpty() and selectedEdges->isEmpty() and self->forAll(e | e.oclIsKindOf(sysml::Element)"
@@ -167,7 +167,7 @@ public abstract class AbstractNodeDescriptionProvider implements INodeDescriptio
 
     protected NodeTool getShowContentAsNestedTool() {
         return this.diagramBuilderHelper.newNodeTool()
-                .name("Show content as Nested")
+                .name("以嵌套形式显示 (Show as Nested)")
                 .iconURLsExpression("/icons/full/obj16/ShowTool.svg")
                 .preconditionExpression(ServiceMethod.of4(DiagramQueryAQLService.class, DiagramQueryAQLService::isView,
                         Element.class, String.class, Node.class, IEditingContext.class, DiagramContext.class)
@@ -183,7 +183,7 @@ public abstract class AbstractNodeDescriptionProvider implements INodeDescriptio
 
     protected NodeTool getShowContentAsTreeTool() {
         return this.diagramBuilderHelper.newNodeTool()
-                .name("Show content as Tree")
+                .name("以树形展开显示 (Show as Tree)")
                 .iconURLsExpression("/icons/full/obj16/ShowTool.svg")
                 .preconditionExpression(ServiceMethod.of4(DiagramQueryAQLService.class, DiagramQueryAQLService::isView,
                         Element.class, String.class, Node.class, IEditingContext.class, DiagramContext.class)

@@ -29,7 +29,7 @@ public class InterfaceDefinitionEndCompartmentNodeToolProvider extends AbstractC
 
     @Override
     protected String getNodeToolName() {
-        return "New Port as end";
+        return "新建 端点端口 (Port as end)";
     }
 
     @Override

@@ -41,7 +41,7 @@ import org.eclipse.syson.util.SysMLMetamodelHelper;
  */
 public class SatisfyRequirementNodeToolProvider implements INodeToolProvider {
 
-    private static final String TOOL_NAME = "New Satisfy Requirement";
+    private static final String TOOL_NAME = "新建 满足需求 (Satisfy Requirement)";
 
     private final DiagramBuilders diagramBuilderHelper = new DiagramBuilders();
 

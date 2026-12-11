@@ -53,7 +53,7 @@ public class FlowNodeToolProvider implements INodeToolProvider {
                 .children(creationFlowUsage)
                 .build();
 
-        return builder.name("New Flow")
+        return builder.name("新建 流 (Flow)")
                 .iconURLsExpression("/icons/full/obj16/Flow.svg")
                 .dialogDescription(this.getSelectionDialogDescription())
                 .preconditionExpression(ServiceMethod.of0(DiagramQueryAQLService::canCreateFlowUsage).aqlSelf())

@@ -46,7 +46,7 @@ public class DoneActionNodeToolProvider extends AbstractFreeFormCompartmentNodeT
 
     @Override
     protected String getLabel() {
-        return "New Done Action";
+        return "新建 结束动作 (Done Action)";
     }
 
     @Override

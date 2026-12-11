@@ -61,7 +61,7 @@ public class ActionFlowCompartmentNodeToolProvider implements INodeToolProvider 
                 .children(creationServiceCall)
                 .build();
 
-        return builder.name("New Action")
+        return builder.name("新建 动作 (Action)")
                 .iconURLsExpression("/icons/full/obj16/ActionUsage.svg")
                 .body(letNewInstance)
                 .elementsToSelectExpression(AQLConstants.AQL + NEW_INSTANCE)

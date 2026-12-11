@@ -129,14 +129,14 @@ public class CompartmentItemNodeDescriptionProvider extends AbstractNodeDescript
                 .expression(ServiceMethod.of0(DeleteService::deleteFromModel).aqlSelf());
 
         var deleteTool = this.diagramBuilderHelper.newDeleteTool()
-                .name("Delete from Model")
+                .name("从模型中删除 (Delete from Model)")
                 .body(callDeleteService.build());
 
         var callEditService = this.viewBuilderHelper.newChangeContext()
                 .expression(ServiceMethod.of1(DiagramMutationAQLService::directEditListItem).aqlSelf("newLabel"));
 
         var editTool = this.diagramBuilderHelper.newLabelEditTool()
-                .name("Edit")
+                .name("编辑标签 (Edit)")
                 .initialDirectEditLabelExpression(ServiceMethod.of0(DiagramQueryAQLService::getInitialDirectEditListItemLabel).aqlSelf())
                 .body(callEditService.build());
 

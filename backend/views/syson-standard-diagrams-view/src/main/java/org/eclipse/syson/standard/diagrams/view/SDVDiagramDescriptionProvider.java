@@ -446,7 +446,7 @@ public class SDVDiagramDescriptionProvider implements IRepresentationDescription
      */
     private NodeTool createDuplicateElementsGroupTool() {
         return this.diagramBuilderHelper.newNodeTool()
-                .name("Duplicate Elements")
+                .name("批量复制元素 (Duplicate)")
                 .iconURLsExpression("/images/content_copy.svg")
                 .preconditionExpression("aql:selectedNodes->notEmpty() and selectedEdges->isEmpty() and self->forAll(e | e.oclIsKindOf(sysml::Element)"
                         + " and (not e.oclIsKindOf(sysml::Relationship) or e.oclIsKindOf(sysml::Usage) or e.oclIsKindOf(sysml::Definition)))")

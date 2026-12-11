@@ -67,7 +67,7 @@ public class FramedConcernNodeToolProvider implements INodeToolProvider {
     }
 
     private String getToolName() {
-        return "New Framed Concern";
+        return "新建 关注点 (Framed Concern)";
     }
 
     private DialogDescription getSelectionDialogDescription() {

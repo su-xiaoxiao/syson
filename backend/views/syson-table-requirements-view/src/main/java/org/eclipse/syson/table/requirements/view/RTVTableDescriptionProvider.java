@@ -182,7 +182,7 @@ public class RTVTableDescriptionProvider implements IRepresentationDescriptionPr
 
         var newNestedRequirementContextMenuEntry = this.tableBuilders.newRowContextMenuEntry()
                 .name("RTV-ContextMenuEntry-NewNestedRequirement")
-                .labelExpression("New Nested Requirement")
+                .labelExpression("新建 嵌套需求 (Nested Requirement)")
                 .iconURLExpression("/images/createRequirement.svg")
                 .body(this.viewBuilders.newChangeContext()
                         .expression(ServiceMethod.of2(RTVMutationServices::createNestedRequirement).aqlSelf(CoreVariables.EDITING_CONTEXT.name(), TableDescription.TABLE))

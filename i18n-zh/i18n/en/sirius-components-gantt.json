@@ -1,0 +1,35 @@
+{
+  "toolbar": {
+    "name": "名称",
+    "startDate": "开始日期",
+    "endDate": "结束日期",
+    "progress": "进度",
+    "exitFullscreen": "退出全屏模式",
+    "toggleFullscreen": "切换全屏模式",
+    "zoomLevel": "缩放级别",
+    "hour": "小时",
+    "quarterDay": "1/4 天",
+    "halfDay": "半天",
+    "day": "天",
+    "twoDays": "两天",
+    "week": "周",
+    "month": "月",
+    "year": "年",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "fitToScreen": "自适应画布",
+    "displayTaskListColumns": "显示任务列表列",
+    "displayColumns": "显示列",
+    "share": "分享"
+  },
+  "ganttRepresentation": {
+    "noGantt": "该甘特图已不存在"
+  },
+  "getTaskContextualPalette": {
+    "createTask": "创建任务",
+    "deleteTask": "删除任务"
+  },
+  "getTaskDependencyContextualPalette": {
+    "deleteTaskDependency": "删除任务依赖"
+  }
+}

@@ -76,29 +76,51 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
 
     private static final String CUSTOM_MISSING_EXPRESSION_WIDGET_KEY = "syson:missing-expression-value-widget";
 
-    private static final String CORE_PROPERTIES = "Core Properties";
+    private static final String CORE_PROPERTIES = "核心属性 (Core Properties)";
 
-    private static final String ADVANCED_PROPERTIES = "Advanced Properties";
+    private static final String ADVANCED_PROPERTIES = "高级属性 (Advanced Properties)";
 
-    private static final String REFERENCE_SUBSETTING_PROPERTIES = "Reference Subsetting Properties";
+    private static final String REFERENCE_SUBSETTING_PROPERTIES = "引用子集属性 (Reference Subsetting)";
 
-    private static final String REDEFINITION_PROPERTIES = "Redefinition Properties";
+    private static final String REDEFINITION_PROPERTIES = "重定义属性 (Redefinition)";
 
-    private static final String SUBCLASSIFICATION_PROPERTIES = "Subclassification Properties";
+    private static final String SUBCLASSIFICATION_PROPERTIES = "子分类属性 (Subclassification)";
 
-    private static final String STATESUBACTIONKIND_PROPERTIES = "Statesubaction Properties";
+    private static final String STATESUBACTIONKIND_PROPERTIES = "状态子动作属性 (State Subaction)";
 
-    private static final String TRANSITION_SOURCETARGET_PROPERTIES = "Transition Source and Target Properties";
+    private static final String TRANSITION_SOURCETARGET_PROPERTIES = "转换起止属性 (Transition Source/Target)";
 
-    private static final String SUBSETTING_PROPERTIES = "Subsetting Properties";
+    private static final String SUBSETTING_PROPERTIES = "子集属性 (Subsetting)";
 
-    private static final String TYPING_PROPERTIES = "Typing Properties";
+    private static final String TYPING_PROPERTIES = "类型化属性 (Typing)";
 
-    private static final String MEMBERSHIP_PROPERTIES = "Membership Properties";
+    private static final String MEMBERSHIP_PROPERTIES = "成员关系属性 (Membership)";
 
-    private static final String REQUIREMENT_CONSTRAINT_KIND_PROPERTIES = "Kind Properties";
+    private static final String REQUIREMENT_CONSTRAINT_KIND_PROPERTIES = "约束类型属性 (Kind)";
 
-    private static final String ACCEPT_ACTION_USAGE_PROPERTIES = "Accept Action Usage Properties";
+    private static final String ACCEPT_ACTION_USAGE_PROPERTIES = "接收动作属性 (Accept Action)";
+
+    private static final String ENUM_CANDIDATE_LABEL_AQL = "aql:if candidate.name = 'in' then '输入 (in)'"
+            + " else if candidate.name = 'inout' then '输入输出 (inout)'"
+            + " else if candidate.name = 'out' then '输出 (out)'"
+            + " else if candidate.name = 'public' then '公开 (public)'"
+            + " else if candidate.name = 'private' then '私有 (private)'"
+            + " else if candidate.name = 'protected' then '受保护 (protected)'"
+            + " else if candidate.name = 'assumption' then '假设 (assumption)'"
+            + " else if candidate.name = 'requirement' then '必需 (requirement)'"
+            + " else if candidate.name = 'entry' then '进入 (entry)'"
+            + " else if candidate.name = 'do' then '执行 (do)'"
+            + " else if candidate.name = 'exit' then '退出 (exit)'"
+            + " else if candidate.name = 'unset' then '未设置 (unset)'"
+            + " else if candidate.name = 'timeslice' then '时间切片 (timeslice)'"
+            + " else if candidate.name = 'snapshot' then '快照 (snapshot)'"
+            + " else if candidate.name = 'trigger' then '触发器 (trigger)'"
+            + " else if candidate.name = 'guard' then '守卫条件 (guard)'"
+            + " else if candidate.name = 'effect' then '效果动作 (effect)'"
+            + " else if candidate.name = 'when' then '当条件 (when)'"
+            + " else if candidate.name = 'at' then '在时刻 (at)'"
+            + " else if candidate.name = 'after' then '在时长后 (after)'"
+            + " else candidate.name endif endif endif endif endif endif endif endif endif endif endif endif endif endif endif endif endif endif endif endif";
 
     private static final String AQL_NOT_SELF_IS_READ_ONLY = "aql:not(self.isReadOnly())";
 
@@ -149,7 +171,7 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
         pageCore.setName("SysON-DetailsView-Core");
         pageCore.setDomainType(domainType);
         pageCore.setPreconditionExpression("");
-        pageCore.setLabelExpression("Core");
+        pageCore.setLabelExpression("核心");
         pageCore.getGroups().add(this.createCorePropertiesGroup());
         pageCore.getGroups().add(this.createVisibilityPropertyGroup());
         pageCore.getGroups().add(this.createExtraReferenceSubsettingPropertiesGroup());
@@ -171,7 +193,7 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
         pageAdvanced.setName("SysON-DetailsView-Advanced");
         pageAdvanced.setDomainType(domainType);
         pageAdvanced.setPreconditionExpression("");
-        pageAdvanced.setLabelExpression("Advanced");
+        pageAdvanced.setLabelExpression("高级");
         pageAdvanced.getGroups().add(this.createAdvancedPropertiesGroup());
 
         form.getPages().add(pageCore);
@@ -275,7 +297,7 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
         GroupDescription group = FormFactory.eINSTANCE.createGroupDescription();
         group.setDisplayMode(GroupDisplayMode.LIST);
         group.setName(CORE_PROPERTIES);
-        group.setLabelExpression("aql:self.eClass().getStyledLabel() + ' Properties'");
+        group.setLabelExpression("aql:self.eClass().getStyledLabel() + ' 属性 (Properties)'");
         group.setSemanticCandidatesExpression(AQLConstants.AQL_SELF);
 
         group.getChildren().add(this.createCoreWidgets());
@@ -289,7 +311,7 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
         GroupDescription group = FormFactory.eINSTANCE.createGroupDescription();
         group.setDisplayMode(GroupDisplayMode.LIST);
         group.setName(ADVANCED_PROPERTIES);
-        group.setLabelExpression("aql:self.eClass().getStyledLabel() + ' Properties'");
+        group.setLabelExpression("aql:self.eClass().getStyledLabel() + ' 属性 (Properties)'");
         group.setSemanticCandidatesExpression(AQLConstants.AQL_SELF);
 
         group.getChildren().add(this.createAdvancedWidgets());
@@ -307,7 +329,7 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
 
         ReferenceWidgetDescription refWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         refWidget.setName("ExtraReferenceWidget");
-        refWidget.setLabelExpression("Redefines");
+        refWidget.setLabelExpression("重定义 (Redefines)");
         refWidget.setReferenceNameExpression(SysmlPackage.eINSTANCE.getRedefinition_RedefinedFeature().getName());
         refWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
         refWidget.setIsEnabledExpression(AQL_NOT_SELF_IS_READ_ONLY);
@@ -337,7 +359,7 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
 
         ReferenceWidgetDescription refWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         refWidget.setName("ExtraReferenceWidget");
-        refWidget.setLabelExpression("References");
+        refWidget.setLabelExpression("引用 (References)");
         refWidget.setReferenceNameExpression(SysmlPackage.eINSTANCE.getReferenceSubsetting_ReferencedFeature().getName());
         refWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
         refWidget.setIsEnabledExpression(AQL_NOT_SELF_IS_READ_ONLY);
@@ -366,10 +388,10 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
 
         RadioDescription radio = FormFactory.eINSTANCE.createRadioDescription();
         radio.setName("ExtraRadioKindWidget");
-        radio.setLabelExpression("Kind");
+        radio.setLabelExpression("种类 (Kind)");
         radio.setCandidatesExpression(ServiceMethod.of1(FormQueryAQLService.class, FormQueryAQLService::getEnumCandidates, Element.class, String.class)
                 .aqlSelf(AQLUtils.aqlString(SysmlPackage.eINSTANCE.getStateSubactionMembership_Kind().getName())));
-        radio.setCandidateLabelExpression("aql:candidate.name");
+        radio.setCandidateLabelExpression(ENUM_CANDIDATE_LABEL_AQL);
         radio.setValueExpression(ServiceMethod.of1(FormQueryAQLService.class, FormQueryAQLService::getEnumValue, Element.class, String.class)
                 .aqlSelf(AQLUtils.aqlString(SysmlPackage.eINSTANCE.getStateSubactionMembership_Kind().getName())));
         radio.setIsEnabledExpression(AQL_NOT_SELF_IS_READ_ONLY);
@@ -393,7 +415,7 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
 
         ReferenceWidgetDescription refWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         refWidget.setName("ExtraReferenceWidget");
-        refWidget.setLabelExpression("Specializes");
+        refWidget.setLabelExpression("特化/继承 (Specializes)");
         refWidget.setReferenceNameExpression(SysmlPackage.eINSTANCE.getSubclassification_Superclassifier().getName());
         refWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
         refWidget.setIsEnabledExpression(AQL_NOT_SELF_IS_READ_ONLY);
@@ -423,7 +445,7 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
 
         ReferenceWidgetDescription refWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         refWidget.setName("ExtraReferenceWidget");
-        refWidget.setLabelExpression("Subsets");
+        refWidget.setLabelExpression("子集 (Subsets)");
         refWidget.setReferenceNameExpression(SysmlPackage.eINSTANCE.getSubsetting_SubsettedFeature().getName());
         refWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
         refWidget.setIsEnabledExpression(AQL_NOT_SELF_IS_READ_ONLY);
@@ -456,7 +478,7 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
 
         ReferenceWidgetDescription refWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         refWidget.setName("ExtraReferenceWidget");
-        refWidget.setLabelExpression("Typed by");
+        refWidget.setLabelExpression("类型 (Typed by)");
         refWidget.setReferenceNameExpression(ServiceMethod.of0(FormQueryAQLService::getTypedByReferenceName).aqlSelf());
         refWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
         refWidget.setIsEnabledExpression(AQL_NOT_SELF_IS_READ_ONLY);
@@ -488,9 +510,9 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
 
         RadioDescription radio = FormFactory.eINSTANCE.createRadioDescription();
         radio.setName("ExtraRadioKindWidget");
-        radio.setLabelExpression("Kind");
+        radio.setLabelExpression("种类 (Kind)");
         radio.setCandidatesExpression("aql:self.getEnumCandidates('" + SysmlPackage.eINSTANCE.getRequirementConstraintMembership_Kind().getName() + CLOSING_QUOTE_CLOSING_PARENTHESIS);
-        radio.setCandidateLabelExpression("aql:candidate.name");
+        radio.setCandidateLabelExpression(ENUM_CANDIDATE_LABEL_AQL);
         radio.setValueExpression("aql:self.getEnumValue('" + SysmlPackage.eINSTANCE.getRequirementConstraintMembership_Kind().getName() + CLOSING_QUOTE_CLOSING_PARENTHESIS);
         radio.setIsEnabledExpression(AQL_NOT_SELF_IS_READ_ONLY);
         ChangeContext setNewValueOperation = ViewFactory.eINSTANCE.createChangeContext();
@@ -511,9 +533,9 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
 
         RadioDescription radio = FormFactory.eINSTANCE.createRadioDescription();
         radio.setName("ExtraRadioVisibilityWidget");
-        radio.setLabelExpression("Visibility");
+        radio.setLabelExpression("可见性 (Visibility)");
         radio.setCandidatesExpression(ServiceMethod.of0(FormQueryAQLService::getVisibilityEnumLiterals).aqlSelf());
-        radio.setCandidateLabelExpression("aql:candidate.name");
+        radio.setCandidateLabelExpression(ENUM_CANDIDATE_LABEL_AQL);
         radio.setValueExpression(ServiceMethod.of0(FormQueryAQLService::getVisibilityValue).aqlSelf());
         radio.setIsEnabledExpression(AQL_NOT_SELF_IS_READ_ONLY);
         ChangeContext setNewValueOperation = ViewFactory.eINSTANCE.createChangeContext();
@@ -534,7 +556,7 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
 
         ReferenceWidgetDescription payloadRefWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         payloadRefWidget.setName("ExtraPayloadWidget");
-        payloadRefWidget.setLabelExpression("Payload");
+        payloadRefWidget.setLabelExpression("载荷 (Payload)");
         payloadRefWidget.setReferenceNameExpression(SysmlPackage.eINSTANCE.getFeatureTyping_Type().getName());
         payloadRefWidget.setReferenceOwnerExpression(ServiceMethod.of0(FormMutationAQLService::getOrCreateAcceptActionUsagePayloadFeatureTyping).aqlSelf());
         payloadRefWidget.setIsEnabledExpression(AQL_NOT_SELF_IS_READ_ONLY);
@@ -550,7 +572,7 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
 
         ReferenceWidgetDescription receiverRefWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         receiverRefWidget.setName("ExtraReceiverWidget");
-        receiverRefWidget.setLabelExpression("Receiver");
+        receiverRefWidget.setLabelExpression("接收方 (Receiver)");
         receiverRefWidget.setReferenceNameExpression(SysmlPackage.eINSTANCE.getMembership_MemberElement().getName());
         receiverRefWidget.setReferenceOwnerExpression(ServiceMethod.of0(FormMutationAQLService::getOrCreateAcceptActionUsageReceiverMembership).aqlSelf());
         receiverRefWidget.setIsEnabledExpression(AQL_NOT_SELF_IS_READ_ONLY);
@@ -579,7 +601,7 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
 
         ReferenceWidgetDescription sourceRefWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         sourceRefWidget.setName("ExtraSourceWidget");
-        sourceRefWidget.setLabelExpression("Source");
+        sourceRefWidget.setLabelExpression("起点 (Source)");
         sourceRefWidget.setReferenceNameExpression(SysmlPackage.eINSTANCE.getTransitionUsage_Source().getName());
         sourceRefWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
         sourceRefWidget.setIsEnabledExpression(AQL_NOT_SELF_IS_READ_ONLY);
@@ -595,7 +617,7 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
 
         ReferenceWidgetDescription targetRefWidget = ReferenceFactory.eINSTANCE.createReferenceWidgetDescription();
         targetRefWidget.setName("ExtraTargetWidget");
-        targetRefWidget.setLabelExpression("Target");
+        targetRefWidget.setLabelExpression("终点 (Target)");
         targetRefWidget.setReferenceNameExpression(SysmlPackage.eINSTANCE.getTransitionUsage_Target().getName());
         targetRefWidget.setReferenceOwnerExpression(AQLConstants.AQL_SELF);
         targetRefWidget.setIsEnabledExpression(AQL_NOT_SELF_IS_READ_ONLY);
@@ -738,7 +760,7 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
         radio.setLabelExpression(ServiceMethod.of1(FormQueryAQLService::getDetailsViewLabel).aqlSelf(E_STRUCTURAL_FEATURE));
         radio.setHelpExpression(ServiceMethod.of1(FormQueryAQLService::getDetailsViewHelpText).aqlSelf(E_STRUCTURAL_FEATURE));
         radio.setCandidatesExpression(ServiceMethod.of1(FormQueryAQLService.class, FormQueryAQLService::getEnumCandidates, Element.class, EAttribute.class).aqlSelf(E_STRUCTURAL_FEATURE));
-        radio.setCandidateLabelExpression("aql:candidate.name");
+        radio.setCandidateLabelExpression(ENUM_CANDIDATE_LABEL_AQL);
         radio.setValueExpression(ServiceMethod.of1(FormQueryAQLService.class, FormQueryAQLService::getEnumValue, Element.class, EAttribute.class).aqlSelf(E_STRUCTURAL_FEATURE));
         radio.setIsEnabledExpression(AQL_NOT_SELF_IS_READ_ONLY_E_STRUCTURAL_FEATURE);
         ChangeContext setNewValueOperation = ViewFactory.eINSTANCE.createChangeContext();
@@ -773,9 +795,9 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
     private FormElementDescription createDocumentationWidget() {
         TextAreaDescription textarea = FormFactory.eINSTANCE.createTextAreaDescription();
         textarea.setName("DocumentationWidget");
-        textarea.setLabelExpression("Documentation");
+        textarea.setLabelExpression("文档说明 (Documentation)");
         textarea.setValueExpression(ServiceMethod.of0(FormQueryAQLService::getDocumentation).aqlSelf());
-        textarea.setHelpExpression("Use 'shift + enter' to add new lines");
+        textarea.setHelpExpression("使用 Shift + Enter 换行");
         textarea.setIsEnabledExpression("aql:not(self.isReadOnly())");
         ChangeContext setNewValueOperation = ViewFactory.eINSTANCE.createChangeContext();
         setNewValueOperation.setExpression(ServiceMethod.of1(FormMutationAQLService::setNewDocumentationValue).aqlSelf(ViewFormDescriptionConverter.NEW_VALUE));
@@ -790,9 +812,9 @@ public class SysONDetailsViewDescriptionProvider implements IEditingContextProce
     private FormElementDescription createCommentWidget() {
         TextAreaDescription textarea = FormFactory.eINSTANCE.createTextAreaDescription();
         textarea.setName("CommentWidget");
-        textarea.setLabelExpression("Comment");
+        textarea.setLabelExpression("评论/注解 (Comment)");
         textarea.setValueExpression(ServiceMethod.of0(FormQueryAQLService::getCommentBody).aqlSelf());
-        textarea.setHelpExpression("Use 'shift + enter' to add new lines");
+        textarea.setHelpExpression("使用 Shift + Enter 换行");
         textarea.setIsEnabledExpression("aql:not(self.isReadOnly())");
         ChangeContext setNewValueOperation = ViewFactory.eINSTANCE.createChangeContext();
         setNewValueOperation.setExpression(ServiceMethod.of1(FormMutationAQLService::setNewCommentValue).aqlSelf(ViewFormDescriptionConverter.NEW_VALUE));

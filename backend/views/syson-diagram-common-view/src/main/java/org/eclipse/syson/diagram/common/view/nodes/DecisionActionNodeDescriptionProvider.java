@@ -49,7 +49,7 @@ public class DecisionActionNodeDescriptionProvider extends AbstractControlNodeAc
 
     @Override
     protected String getRemoveToolLabel() {
-        return "Remove Decision";
+        return "移除 决策节点 (Decision)";
     }
 
     @Override

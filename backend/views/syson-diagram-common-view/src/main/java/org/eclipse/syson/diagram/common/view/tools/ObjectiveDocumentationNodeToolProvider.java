@@ -39,7 +39,7 @@ public class ObjectiveDocumentationNodeToolProvider extends AbstractCompartmentN
 
     @Override
     protected String getNodeToolName() {
-        return "New Objective Documentation";
+        return "新建 目标文档 (Objective Doc)";
     }
 
     @Override

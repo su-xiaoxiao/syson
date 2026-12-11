@@ -14,9 +14,13 @@ package org.eclipse.syson.diagram.services;
 
 import static java.util.stream.Collectors.joining;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BinaryOperator;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EObject;
@@ -236,8 +240,130 @@ public class DiagramQueryLabelService implements IDiagramLabelService {
      *            the given {@link Element}.
      * @return the container label for the given {@link Element}.
      */
+    private static final Pattern GUILLEMET_PATTERN = Pattern.compile("\u00AB([^\u00BB]+)\u00BB");
+
+    private static final Map<String, String> GUILLEMET_ZH = createGuillemetZhMap();
+
+    private static Map<String, String> createGuillemetZhMap() {
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("accept action", "接收动作");
+        m.put("action def", "动作定义");
+        m.put("action", "动作");
+        m.put("actor", "参与者");
+        m.put("allocation def", "分配定义");
+        m.put("allocation", "分配");
+        m.put("analysis def", "分析用例定义");
+        m.put("analysis", "分析用例");
+        m.put("assign action", "赋值动作");
+        m.put("attribute def", "属性定义");
+        m.put("attribute", "属性");
+        m.put("calc def", "计算定义");
+        m.put("calc", "计算");
+        m.put("case def", "用例定义");
+        m.put("case", "用例");
+        m.put("comment", "注释");
+        m.put("concern def", "关注点定义");
+        m.put("concern", "关注点");
+        m.put("connection def", "连接定义");
+        m.put("connection", "连接");
+        m.put("constraint def", "约束定义");
+        m.put("constraint", "约束");
+        m.put("doc", "文档");
+        m.put("enum def", "枚举定义");
+        m.put("enum", "枚举");
+        m.put("exhibit state", "展示状态");
+        m.put("flow def", "流定义");
+        m.put("flow", "流");
+        m.put("import", "导入");
+        m.put("individual", "个体");
+        m.put("interface def", "接口定义");
+        m.put("interface", "接口");
+        m.put("item def", "项定义");
+        m.put("item", "项");
+        m.put("library package", "标准库包");
+        m.put("metadata def", "元数据定义");
+        m.put("metadata", "元数据");
+        m.put("occurrence def", "发生体定义");
+        m.put("occurrence", "发生体");
+        m.put("package", "包");
+        m.put("part def", "部件定义");
+        m.put("part", "部件");
+        m.put("perform action", "执行动作");
+        m.put("port def", "端口定义");
+        m.put("port", "端口");
+        m.put("ref", "引用");
+        m.put("rendering def", "渲染定义");
+        m.put("rendering", "渲染");
+        m.put("rep", "文本表示");
+        m.put("requirement def", "需求定义");
+        m.put("requirement", "需求");
+        m.put("satisfy", "满足");
+        m.put("satisfy requirement", "满足需求");
+        m.put("send action", "发送动作");
+        m.put("snapshot", "快照");
+        m.put("stakeholder", "干系人");
+        m.put("state def", "状态定义");
+        m.put("state", "状态");
+        m.put("subject", "主题");
+        m.put("timeslice", "时间切片");
+        m.put("use case def", "用例定义");
+        m.put("use case", "用例");
+        m.put("verification def", "验证用例定义");
+        m.put("verification", "验证用例");
+        m.put("view def", "视图定义");
+        m.put("view", "视图");
+        m.put("viewpoint def", "视点定义");
+        m.put("viewpoint", "视点");
+        return m;
+    }
+
+    private static String localizeGuillemets(String label) {
+        if (label == null || !label.contains(LabelConstants.OPEN_QUOTE)) {
+            return label;
+        }
+        Matcher matcher = GUILLEMET_PATTERN.matcher(label);
+        StringBuilder sb = new StringBuilder();
+        while (matcher.find()) {
+            String raw = matcher.group(1).trim();
+            String translated = translateStereotype(raw);
+            matcher.appendReplacement(sb, Matcher.quoteReplacement(LabelConstants.OPEN_QUOTE + translated + LabelConstants.CLOSE_QUOTE));
+        }
+        matcher.appendTail(sb);
+        return sb.toString();
+    }
+
+    private static String translateStereotype(String raw) {
+        String lower = raw.toLowerCase();
+        String direct = GUILLEMET_ZH.get(lower);
+        if (direct != null) {
+            return direct + " / " + raw;
+        }
+        // Handle leading modifiers like "ref ", "abstract ", "variation ", "parallel ", "individual "
+        String[] prefixes = { "ref ", "abstract ", "variation ", "parallel ", "individual ", "exhibit ", "perform " };
+        for (String p : prefixes) {
+            if (lower.startsWith(p)) {
+                String rest = raw.substring(p.length()).trim();
+                String restZh = GUILLEMET_ZH.get(rest.toLowerCase());
+                if (restZh != null) {
+                    String pZh = switch (p.trim()) {
+                        case "ref" -> "引用";
+                        case "abstract" -> "抽象";
+                        case "variation" -> "变体";
+                        case "parallel" -> "并行";
+                        case "individual" -> "个体";
+                        case "exhibit" -> "展示";
+                        case "perform" -> "执行";
+                        default -> "";
+                    };
+                    return pZh + restZh + " / " + raw;
+                }
+            }
+        }
+        return raw;
+    }
+
     public String getContainerLabel(Element element) {
-        return new MultiLineLabelSwitch(this).doSwitch(element);
+        return localizeGuillemets(new MultiLineLabelSwitch(this).doSwitch(element));
     }
 
     /**
@@ -583,6 +709,7 @@ public class DiagramQueryLabelService implements IDiagramLabelService {
     public String getSatisfyLabel(SatisfyRequirementUsage satisfyRequirementUsage) {
         StringBuilder label = new StringBuilder();
         label.append(LabelConstants.OPEN_QUOTE);
+        label.append("满足 / ");
         label.append(LabelConstants.SATISFY);
         label.append(LabelConstants.CLOSE_QUOTE);
         return label.toString();

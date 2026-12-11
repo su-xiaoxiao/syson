@@ -46,7 +46,7 @@ public class DecisionActionNodeToolProvider extends AbstractFreeFormCompartmentN
 
     @Override
     protected String getLabel() {
-        return "New Decision";
+        return "新建 决策节点 (Decision)";
     }
 
     @Override
