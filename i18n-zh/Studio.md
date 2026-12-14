@@ -1,6 +1,6 @@
 # SysON Studio 本地运行说明
 
-在 [SysON 首页](http://localhost:8080/) 顶部点击「进入 Studio」打开[新版项目库](http://localhost:8080/reader/studio.html)，也可以在「已有项目」的操作列点击「用 Studio 打开」直接进入对应项目。点击项目名称仍然进入原生编辑器。原生编辑器左下角的 Studio 按钮会保留当前项目和已打开的视图，打开视图后还可以切换阅读模式。三者使用相同的 SysON 服务和项目数据。
+在 [SysON 首页](http://localhost:8080/) 顶部点击「进入 Studio」打开[新版项目库](http://localhost:8080/reader/studio.html)，也可以在「已有项目」的操作列点击「用 Studio 打开」直接进入对应项目。点击项目名称仍然进入原生编辑器。原生编辑器左下角仅保留「Studio ↗」入口，点击后在 Studio 中打开当前项目和已选视图。两个界面使用相同的 SysON 服务和项目数据。
 
 Studio 顶栏右侧的「原版 SysON」可以切回原生页面。项目库返回原生项目列表，建模页打开同一项目的当前视图。行为投影、包内投影等仅在 Studio 中存在，切回时会打开该项目的原生编辑器。
 
@@ -33,7 +33,7 @@ Studio 顶栏右侧的「原版 SysON」可以切回原生页面。项目库返�
 - 生成视图没有原生图形工具。具名端点在同一文档、同一上级包内时可按条件创建依赖、分配，同一状态或动作容器下还支持部分状态转移和先后关系。此路径仍要验证 SysML 文档。复杂关系可打开原文编辑。
 - 右键或双击单条模型关系可编辑定义。合并连线先列出实际关系供选择。纯图形连线与标准库引用仅提供查看和定位操作。
 - 右键空白处可以新建元素、建立关系、适应画布、重新排版或重新读取项目。新建元素时，如果所属位置允许，默认勾选「同时加入当前视图」。不勾选时仅写入模型，视图中的显示范围取决于原有的 expose 规则。
-- 菜单也可以用 Shift+F10 打开。模型编辑结果保存到共享项目。拖动卡片仍只影响本机布局。原生页面的独立阅读模式保持只读。
+- 菜单也可以用 Shift+F10 打开。模型编辑结果保存到共享项目。拖动卡片仍只影响本机布局。已有的 `?reader=1` 视图书签仍可打开只读模式。
 
 ## 常用路径
 
@@ -79,12 +79,12 @@ New-Item -ItemType Directory -Path $work
 $base = docker create syson-zh:latest
 try { docker cp "${base}:/syson-application.jar" "$work/base.jar" } finally { docker rm $base }
 python i18n-zh/package-reader.py $work --studio-api
-docker build --network=none -t syson-zh:studio-v6.13 "$work/image"
+docker build --network=none -t syson-zh:studio-v6.14 "$work/image"
 ```
 
 `--studio-api` 使用 JDK 21 的 javac 和基础 JAR 自带的依赖编译只读接口。省略该参数可仅替换前端。使用完整源码构建时，接口已在应用模块中。
 
-在 SysON 的 Compose 项目目录中，将服务 app 的镜像通过 docker-compose.override.yml 设为 `syson-zh:studio-v6.13`。运行 `docker compose up -d --no-deps --pull never app` 更新应用。恢复时将 app 的镜像改回原值并重新运行同一命令。无需重建数据库。
+在 SysON 的 Compose 项目目录中，将服务 app 的镜像通过 docker-compose.override.yml 设为 `syson-zh:studio-v6.14`。运行 `docker compose up -d --no-deps --pull never app` 更新应用。恢复时将 app 的镜像改回原值并重新运行同一命令。无需重建数据库。
 
 运行 `node i18n-zh/check-studio-save.mjs` 检查快照身份、保存内容、错误传递和端点缓存失效。
 
