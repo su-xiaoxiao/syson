@@ -2,16 +2,16 @@
 import {SysON,formDraft} from './api.js?v=6.11';
 import {changeHistory,removeElement} from './changes.js?v=6.8.2';
 import {openDiagram,diagramInfo} from './session.js?v=6.11';
-import {loadProject,locations} from './graph.js?v=6.11';
+import {loadProject,locations} from './graph.js?v=6.12';
 import {typeLabel,isAction} from './native.js?v=6.10';
 import {icon} from './icons.js';
-import {connectorTools,invokeConnector,projectedTools} from './connectors.js?v=6.10';
+import {connectorTools,invokeConnector,projectedTools,linkTargets} from './connectors.js?v=6.12';
 import {openDetails,renderProperties,submitProperty} from './details.js?v=6.11';
 import {fieldSource,renderFields} from './fields.js';
 import {childDescriptions,diagramCreations,groupChoices,allowsOwner,declaration,createChild,createOnDiagram} from './creation.js?v=6.10';
 import {isPackage} from './semantics.js?v=6.10';
-import {mount} from './reader.js?v=6.11';
-import {canvasEditing} from './canvas-edit.js?v=6.10';
+import {mount} from './reader.js?v=6.12';
+import {canvasEditing} from './canvas-edit.js?v=6.12';
 
 const $=s=>document.querySelector(s), app=$('#studio'), dialog=$('#editor'),toast=$('#toast');
 const api=new SysON(),params=new URLSearchParams(location.search),pid=params.get('project');
@@ -149,9 +149,10 @@ function revealTree(id,move=auto){
  }
 }
 const members=()=>[...views.info.values()];
-const relationRows=()=>{const map=new Map();for(const v of views)for(const e of v.es){
+const relationRows=()=>{const map=new Map();for(const v of views)for(const e of (v.packageView||v).es){
   if(e.visual||e.projected)continue;
-  if(!map.has(e.semantic))map.set(e.semantic,{...e,source:v.byId.get(e.a),target:v.byId.get(e.b),inViews:[]});
+  const nodes=(v.packageView||v).byId;
+  if(!map.has(e.semantic))map.set(e.semantic,{...e,source:nodes.get(e.a),target:nodes.get(e.b),inViews:[]});
   map.get(e.semantic).inViews.push(v);
 }return [...map.values()];};
 function setView(next){
@@ -216,7 +217,7 @@ async function switchMode(next,reveal='',jump=auto,resume=null){
    '<aside id="right" aria-label="属性"><div class="bar"><strong id="detailTitle">属性</strong><span class="push"></span><button data-cmd="toggle" title="收起属性栏" aria-label="收起属性栏">'+icon('panel')+'</button></div><div class="body" id="inspector"></div></aside></div>';
  tree();clearSelection();
  const editing={views,editable:()=>!operation&&!dialog.open,command:key=>guard(()=>run(key)),
-   types:creationMenu,parent:()=>selected,native:nativeItem,
+   types:creationMenu,parent:()=>selected,native:nativeItem,linkable:id=>linkOptions().items.has(id),
    create:(data,key)=>guard(()=>canLeave()&&newItem(data.owner.id,{canvas:true,data,key})),
    connect:(from,to)=>guard(()=>canLeave()&&connectElements(from,to))};
  if(!view?.ns.length){
@@ -789,34 +790,38 @@ function viewOwner(){
  if(target&&target.type!=='ViewUsage')return target;
  return target?.parents.at(-1)||members().find(n=>isPackage(n.type)&&!n.parents.length);
 }
+const targetsByView=new WeakMap();
+function linkOptions(){
+ if(!view)return {items:new Map(),native:new Set()};
+ if(!targetsByView.has(view))targetsByView.set(view,linkTargets(view,views.info));
+ return targetsByView.get(view);
+}
 let linkSession;
 function connectElements(from,to){
  const target=view;
- const items=new Map();
- for(const n of target?.ns||[]){
-   const obj=views.info.get(n.semantic);
-   if(obj&&!n.external&&(target.virtual?!obj.unnamed:!n.derived))items.set(obj.id,obj);
- }
+ const {items,native}=linkOptions();
+ const graphical=(a,b)=>native.has(a.id)&&native.has(b.id);
  if(items.size<2)throw Error('请先在当前视图中显示两个可用的模型元素。');
  const initial=from||items.get(selected)||items.values().next().value;
  const other=to||[...items.values()].find(m=>m!==initial);
  if(!items.has(initial.id)||!items.has(other.id))throw Error('请在同一视图选择两个可用的模型元素。');
  const endpoints=(id,label,item)=>'<label for="'+id+'">'+label+'</label><select id="'+id+'">'+[...items.values()].map(m=>
    opt(m.id,m.name+' · '+typeName(m.type)+' / '+(m.parents.at(-1)?.name||''),m===item)).join('')+'</select>';
- const native=!target.virtual;
  let sequence=0,tools=[],session,pair;
  const draftSource=formDraft(api);
  const source=()=>items.get($('#from').value),destination=()=>items.get($('#to').value);
  sideForm('建立关系',endpoints('from','源端',initial)+button('swap','交换方向','reset')+endpoints('to','目标端',other)+
    '<label for="linkType">关系类型</label><select id="linkType"></select><p class="sub" id="linkHint"></p>'+
-   (native?'':'<label for="value">名称</label>'+input('value')+'<p class="sub">当前是生成视图。这里只列出支持写入的 SysML 文本关系，保存前将校验文档。</p>'),
+   '<div id="relationName" hidden><label for="value">关系名称</label>'+input('value')+'</div>',
    '创建关系',async()=>{
      const a=source(),b=destination(),tool=tools.find(t=>t.id===$('#linkType').value);
      if(!tool||view!==target||pair?.[0]!==a||pair?.[1]!==b)throw Error('请重新选择端点和关系类型。');
-     if(!native){
+     if(!graphical(a,b)){
        const parent=tool.parent,name=required();
+       if(!projectedTools(a,b).some(t=>t.id===tool.id&&t.parent===parent))throw Error('端点或关系已变化，请重新选择。');
+       const path=m=>m===parent?quote(m.name):pathFor(m,parent);
        if(/[\r\n]/.test(name)||members().some(m=>m.parents.at(-1)===parent&&m.name===name))throw Error('请填写未被使用的单行名称');
-       const content=[tool.id,quote(name),tool.join,pathFor(a,parent),tool.join==='first'?'then':'to',pathFor(b,parent)].join(' ')+';';
+       const content=[tool.id,quote(name),tool.join,path(a),tool.join==='first'?'then':'to',path(b)].join(' ')+';';
        const d=await draftSource.take(parent);
        return saved(d,append(d,parent.id,content),'','已创建 '+name);
      }
@@ -838,24 +843,28 @@ function connectElements(from,to){
  async function update(){
    const token=++sequence,a=source(),b=destination();
    tools=[];pair=null;type.disabled=submit.disabled=true;hint.textContent='';
+   $('#relationName').hidden=true;
    type.replaceChildren(new Option('正在匹配关系…',''));
    try{
      if(a===b)throw Error('请选择不同端点。');
      let list;
-     if(native){
+     const useDiagram=graphical(a,b);
+     if(useDiagram){
        if(!session){session=openDiagram(api,target);linkSession=session;}
        const diagram=session.current||await session.ready;
        list=await connectorTools(api,target,diagram,a,b);
      }else list=projectedTools(a,b);
      if(token!==sequence||!form.isConnected)return;
      tools=list;pair=[a,b];
+     $('#relationName').hidden=useDiagram||!list.length;
      type.replaceChildren(new Option(list.length?'请选择关系 · '+list.length:'无可用关系',''));
      for(const t of list){
        const option=new Option(t.label.replace(/^新建\s*/,'')+(t.dialogDescriptionId?' · 需原版向导':''),t.id);
        option.disabled=!!t.dialogDescriptionId;type.add(option);
      }
      type.disabled=!list.length;
-     hint.textContent=list.length?(native?'由 SysON 根据两个端点和方向提供。创建后可在右栏修改名称及属性。':'按所属范围和端点类型筛选。'):'此方向没有可用的连线工具，请调整端点或交换方向。';
+     hint.textContent=useDiagram?(list.length?'由 SysON 根据两个端点和方向提供。创建后可在右栏修改名称及属性。':'此方向没有可用的连线工具，请调整端点或交换方向。'):
+       list.length?'端点含包层级或生成视图中的投影。关系将通过 SysML 校验后写入模型。':'投影连线需要同一文档内具名、可引用的端点和共同的所属包。';
    }catch(e){
      if(token!==sequence||!form.isConnected)return;
      if(session&&!session.active){session.close();session=linkSession=null;}
@@ -865,7 +874,7 @@ function connectElements(from,to){
  type.onchange=()=>{
    submit.disabled=!type.value;
    const parent=tools.find(t=>t.id===type.value)?.parent;
-   if(!native&&parent)draftSource.prepare(getDoc(parent.docId));
+   if(parent)draftSource.prepare(getDoc(parent.docId));
  };
  $('#from').onchange=$('#to').onchange=update;
  form.querySelector('[data-cmd=swap]').onclick=e=>{

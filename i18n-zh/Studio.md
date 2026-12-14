@@ -16,6 +16,8 @@ Studio 顶栏右侧的「原版 SysON」可以切回原生页面。项目库返�
 - 常用声明可在右侧命名、填写说明并通过文本校验保存。其他类型按 SysON 默认值初始化，再在属性栏编辑。标有「原版 ↗」的选项依赖专用对话框，在右栏提供原图入口。仅在模型中创建的元素不一定显示在当前画布。
 - 保存失败时在对应的字段或表单中显示错误，保留输入和画布位置。同一非空视图的保存、撤销、重做及重新读取使用原画布，保留平移和缩放。改变模型结构时，自动排版仍可能重新安排节点。需要重新居中时点击「适应画布」。
 - 在包层级中，单击展开包的标题或包内空白可选中包，嵌套时选中所在的最内层包。拖动空白平移，点包框外的空白取消选择。加减号只切换展开状态，准星用于聚焦上下游。
+- 悬停在包标题栏、折叠包卡片或成员卡片上，用箭头拖向目标，也可以右键选择「从此处连线」后点目标。连到包本身时，请落在包标题或包内空白。落在成员卡片上会连接该成员。折叠包不会把成员间的依赖改成包依赖。
+- 两端都有原生图元时使用 SysON 的有向工具面板。包含包层级投影时，按当前支持的 SysML 文本关系选择类型，填写关系名称。投影端点须具名、位于同一文档且有共同的包作用域。保存后以模型的端点为准，包视图内显示具体成员，关系清单同步显示。投影不会获得原生图元的删除权限。
 - 保存属性、标签后重读项目快照。属性表单仍指向同一对象且会话可编辑时复用订阅。仅在同一项目所有文档去除声明名称和简称后的内容摘要不变时复用行为端点。手动刷新、撤销、重做和新增关系会重新读取端点。
 - 新建命名元素和加入视图时，表单可提前读取已有的 SysML 文本视图，核对文档 ID 后在空闲时预检一次。关闭表单不会提交。保存使用最终内容和快照，由 SysON 的 TextualDraftValidationHandler 在同一次请求内校验和合并，手动校验仍可单独使用。
 - 在原生图元的右键菜单中，「从当前视图移除」调用 SysON 图形移除工具，保留模型定义。「从模型中删除」会提示已索引的影响范围，确认后删除定义。投影、分组和聚合线没有独立的原生删除操作。
@@ -71,12 +73,12 @@ New-Item -ItemType Directory -Path $work
 $base = docker create syson-zh:latest
 try { docker cp "${base}:/syson-application.jar" "$work/base.jar" } finally { docker rm $base }
 python i18n-zh/package-reader.py $work --studio-api
-docker build --network=none -t syson-zh:studio-v6.11 "$work/image"
+docker build --network=none -t syson-zh:studio-v6.12 "$work/image"
 ```
 
 `--studio-api` 使用 JDK 21 的 javac 和基础 JAR 自带的依赖编译只读接口。省略该参数可仅替换前端。使用完整源码构建时，接口已在应用模块中。
 
-在 SysON 的 Compose 项目目录中，将服务 app 的镜像通过 docker-compose.override.yml 设为 `syson-zh:studio-v6.11`。运行 `docker compose up -d --no-deps --pull never app` 更新应用。恢复时将 app 的镜像改回原值并重新运行同一命令。无需重建数据库。
+在 SysON 的 Compose 项目目录中，将服务 app 的镜像通过 docker-compose.override.yml 设为 `syson-zh:studio-v6.12`。运行 `docker compose up -d --no-deps --pull never app` 更新应用。恢复时将 app 的镜像改回原值并重新运行同一命令。无需重建数据库。
 
 运行 `node i18n-zh/check-studio-save.mjs` 检查快照身份、保存内容、错误传递和端点缓存失效。
 

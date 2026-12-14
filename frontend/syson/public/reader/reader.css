@@ -50,7 +50,7 @@ nav strong{font-size:15px;white-space:nowrap}
 .canvasMenu kbd{margin-left:auto;color:var(--muted);font:12px system-ui}
 .connectPrompt{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#244eae;color:white;box-shadow:0 3px 12px #162d5330;max-width:92%;white-space:normal;z-index:4}
 .connectPrompt:hover{background:#193e96;color:white}
-#stage.connecting .card{cursor:crosshair}
+#stage.connecting :is(.card,.frame,.frameName){cursor:crosshair}
 #stage.connecting .connectFrom{outline:3px solid #2866db;outline-offset:2px}
 #plane{position:absolute;top:0;left:0;transform-origin:0 0}
 .wires{position:absolute;left:0;top:0;overflow:visible}
@@ -220,10 +220,12 @@ select{padding:6px;border:1px solid var(--line);border-radius:7px;background:whi
 .canvasMenu button[aria-haspopup] kbd{font:20px/14px system-ui}
 .canvasMenu button.danger,.canvasMenu .danger svg{color:#b52d3e}
 .canvasMenu button.danger:hover{background:#fff1f3}
-#stage .card .linkHandle{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:#2563d7;color:white;padding:0;border:2px solid white;box-shadow:0 1px 5px #1f458966;touch-action:none;cursor:crosshair;opacity:0;pointer-events:none;z-index:3}
-#stage .card:hover .linkHandle,#stage .card .linkHandle:focus-visible,#stage .connectFrom .linkHandle{opacity:1;pointer-events:auto}
-#stage.connecting .card:not(.connectFrom) .linkHandle{pointer-events:none;opacity:0}
+#stage .card .linkHandle{position:absolute;right:3px;top:50%;transform:translateY(-50%)}
+#stage .framebar .linkHandle{flex:none}
+#stage .linkHandle{width:24px;height:24px;border-radius:50%;background:#2563d7;color:white;padding:0;border:2px solid white;box-shadow:0 1px 5px #1f458966;touch-action:none;cursor:crosshair;opacity:0;pointer-events:none;z-index:3}
+#stage :is(.card,.frame):hover .linkHandle,#stage .linkHandle:focus-visible,#stage .connectFrom .linkHandle{opacity:1;pointer-events:auto}
+#stage.connecting :is(.card,.frame):not(.connectFrom) .linkHandle{pointer-events:none;opacity:0}
 #stage .connectTo{outline:3px solid #169679;outline-offset:2px}
 .dragLine{position:absolute;transform-origin:0 0;pointer-events:none;z-index:6;border-top:2px dashed #2563d7}
 .dragLine:after{content:'';position:absolute;top:-5px;right:0;width:7px;height:7px;border:solid #2563d7;border-width:2px 2px 0 0;transform:rotate(45deg)}
-@media(pointer:coarse){#stage .card .linkHandle{opacity:1;pointer-events:auto}}
+@media(pointer:coarse){#stage .linkHandle{opacity:1;pointer-events:auto}}

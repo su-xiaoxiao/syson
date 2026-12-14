@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: EPL-2.0
-import {loadProject,project,arrange,caption,roles,occurrence} from './graph.js?v=6.10';
+import {loadProject,project,arrange,caption,roles,occurrence} from './graph.js?v=6.12';
 import {hierarchy,packages,flow,arrangePackages,arrangeFlow} from './perspectives.js?v=6.10';
 import {processPlan,performers,isStep} from './activity.js?v=6.2';
 import {controls,isControl,typeLabel} from './native.js?v=6.10';
 import {icon} from './icons.js';
-import {canvasEditing} from './canvas-edit.js?v=6.10';
+import {canvasEditing} from './canvas-edit.js?v=6.12';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const control=(a,i,title,txt='',cls='')=>'<button data-act="'+a+'" title="'+title+'" aria-label="'+title+'" class="'+cls+'">'+(i?icon(i):'')+txt+'</button>';
 const badge=r=>'<span class="icon" style="--accent:'+roles[r][1]+'">'+icon(roles[r][2],16)+'</span>';
@@ -86,7 +86,7 @@ function wireHTML(l,i,routing){
 }
 const markers='<defs>'+['arrow','blue'].map((k,i)=>'<marker id="'+k+'" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="'+(i?'#285ed7':'#8196ba')+'"/></marker>').join('')+'</defs>';
 function shell(){
- return '<link rel="stylesheet" href="/reader/reader.css?v=6.11"><main>'+
+ return '<link rel="stylesheet" href="/reader/reader.css?v=6.12"><main>'+
  '<header><div class="logo">'+icon('cube')+'SysON</div><span class="mode">阅读模式</span><div class="sep"></div><strong class="cut" id="project">模型工作区</strong><span class="push"></span>'+
  control('reload','reset','重新读取模型')+control('exit','pen','返回编辑器','返回编辑器','primary')+'</header>'+
  '<div class="workspace"><aside id="side"><div class="search">'+icon('zoom')+'<input aria-label="查找当前图元素" placeholder="查找元素、编号或代码"></div><div id="results"></div><div id="outline"></div></aside>'+
@@ -628,7 +628,7 @@ export function mount(root,pid,initial,exit,studio){
    change(zoom*Math.exp(-Math.max(-240,Math.min(240,e.deltaY))*.0018),e.clientX-rect.left,e.clientY-rect.top);
  },{passive:false});
  watch(stage,'pointerdown',e=>{
-   if(e.button!==0||e.target.closest('button,[data-wire]'))return;
+   if(e.button!==0||stage.classList.contains('connecting')||e.target.closest('button,[data-wire]'))return;
    const card=e.target.closest('[data-card]');
    if(card){
      if(!studio||g.steps||g.frames?.length)return;

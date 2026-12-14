@@ -2,6 +2,29 @@
 import {allowsPair,isPackage} from './semantics.js?v=6.10';
 import {diagramInfo} from './session.js';
 
+// Do not promote a semantic package member to a Sirius occurrence. Only the
+// live diagram may authorize graphical tools, deletion and direct label edits.
+export function linkTargets(view,info){
+ const items=new Map(),native=new Set();
+ function add(id){
+   const m=info.get(id);
+   if(m&&!m.unnamed)items.set(id,m);
+ }
+ for(const n of view?.ns||[]){
+   if(n.external)continue;
+   if(view.virtual)add(n.semantic);
+   else if(!n.derived&&info.has(n.semantic)){
+     native.add(n.semantic);items.set(n.semantic,info.get(n.semantic));
+   }
+ }
+ for(const n of view?.packageView?.ns||view?.ns||[]){
+   if(n.external)continue;
+   if(n.packageOnly)add(n.semantic);
+   for(const pack of n.packages||[])if(isPackage(pack.type))add(pack.id);
+ }
+ return {items,native};
+}
+
 // Resolve both presentation IDs from the same live representation. A model element
 // can have several occurrences and the tools may differ between occurrences.
 function occurrence(diagram,item,view){
@@ -45,8 +68,11 @@ export async function invokeConnector(api,view,tool,id){
 // subset separate from native palettes and always run server-side validation.
 export function projectedTools(a,b){
  if(!a||!b||a.unnamed||b.unnamed||a.id===b.id)return [];
- const owner=a.parents.at(-1),common=a.parents.findLast(m=>isPackage(m.type)&&b.parents.includes(m));
+ const owner=a.parents.at(-1);
+ const common=a.parents.findLast(m=>isPackage(m.type)&&b.parents.includes(m))||
+   (isPackage(a.type)&&b.parents.includes(a)?a:isPackage(b.type)&&a.parents.includes(b)?b:null);
  if(!common||a.docId!==b.docId)return [];
+ if([a,b].some(m=>m!==common&&m.parents.slice(m.parents.indexOf(common)+1).some(p=>p.unnamed)))return [];
  const tools=[];
  const add=(id,label,parent,join)=>{
    const kind={transition:'TransitionUsage',succession:'SuccessionAsUsage',dependency:'Dependency','ref allocation':'AllocationUsage'}[id];

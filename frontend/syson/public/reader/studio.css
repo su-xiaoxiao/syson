@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: EPL-2.0 */
-@import url("./reader.css?v=6.11");
+@import url("./reader.css?v=6.12");
 :root{--ink:#182b46;--muted:#61758e;--line:#dfe7f1;--soft:#edf4ff;--blue:#285ed1;font:14px/1.55 'Segoe UI','Microsoft YaHei UI',sans-serif;color:var(--ink);background:#f7f9fd}
 body{margin:0}a{text-decoration:none;color:inherit}
 #studio{height:100dvh;display:flex;flex-direction:column}

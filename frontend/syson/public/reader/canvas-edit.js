@@ -32,24 +32,30 @@ export function canvasEditing({root,stage,studio,watch,graph,action,inspectCard,
  watch(prompt,'click',cancel);
  const cardOf=el=>graph()?.cards.find(c=>c.id===el?.dataset.card);
  const member=c=>!c?.fold&&c?.nodes.length===1&&!c.nodes[0].external?studio.views.info.get(c.nodes[0].semantic):null;
- const endpoint=m=>m&&(studio.current()?.virtual?!m.unnamed:studio.native(m.id));
+ const endpoint=m=>m&&studio.linkable(m.id);
+ const element='[data-card],[data-frame]';
+ function modelItem(el,c=cardOf(el)){
+   const folder=el?.dataset.frame||c?.folder?.id;
+   return folder?studio.views.info.get(folder):member(c);
+ }
  function handles(){
    const cards=new Map(graph().cards.map(c=>[c.id,c]));
-   for(const el of stage.querySelectorAll('[data-card]')){
-     const item=member(cards.get(el.dataset.card));
+   for(const el of stage.querySelectorAll(element)){
+     const item=modelItem(el,cards.get(el.dataset.card));
      if(!endpoint(item))continue;
      const handle=document.createElement('button');
      handle.className='linkHandle';handle.type='button';handle.innerHTML=icon('arrow',14);
      handle.title='拖到目标元素建立关系，也可点击后选择目标';
      handle.setAttribute('aria-label','从 '+item.name+' 连线');
-     el.append(handle);
+     if(el.dataset.frame)el.querySelector('.framebar .push').after(handle);
+     else el.append(handle);
    }
  }
  watch(stage,'pointerdown',e=>{
    const handle=e.target.closest('.linkHandle');
    if(!handle||e.button!==0||!studio.editable())return;
    e.preventDefault();e.stopImmediatePropagation();
-   const card=handle.closest('[data-card]'),item=member(cardOf(card));
+   const card=handle.closest(element),item=modelItem(card);
    start(item,card);
    const r=handle.getBoundingClientRect(),box=stage.getBoundingClientRect();
    const line=document.createElement('div');
@@ -60,8 +66,10 @@ export function canvasEditing({root,stage,studio,watch,graph,action,inspectCard,
    handle.setPointerCapture(e.pointerId);
  },{capture:true});
  function hit(e){
-   const card=root.elementFromPoint(e.clientX,e.clientY)?.closest('[data-card]');
-   const item=member(cardOf(card));
+   const under=root.elementFromPoint(e.clientX,e.clientY);
+   if(under?.closest('button:not(.frameName):not(.linkHandle),[data-wire]'))return;
+   const card=under?.closest(element);
+   const item=modelItem(card);
    if(endpoint(item)&&item.id!==source.id)return {card,item};
  }
  watch(stage,'pointermove',e=>{
@@ -273,7 +281,7 @@ export function canvasEditing({root,stage,studio,watch,graph,action,inspectCard,
      if(wire.edges.length===1)return edgeMenu(wire.edges[0]);
      begin('选择关系 · '+wire.edges.length+' 条',el);
      for(const edge of wire.edges){
-       const name=id=>studio.current().byId.get(id)?.label||'未命名';
+       const name=id=>(studio.current().packageView||studio.current()).byId.get(id)?.label||'未命名';
        add((edge.label||edge.kind)+' · '+name(edge.a)+' → '+name(edge.b),'flow',()=>edgeMenu(edge));
      }
    }else if(folder||c?.fold){
@@ -312,13 +320,13 @@ export function canvasEditing({root,stage,studio,watch,graph,action,inspectCard,
    if(handle){
      e.preventDefault();e.stopImmediatePropagation();
      if(!e.detail&&studio.editable()){
-       const card=handle.closest('[data-card]');start(member(cardOf(card)),card);
+       const card=handle.closest(element);start(modelItem(card),card);
      }
      return;
    }
    if(!source)return;
-   const target=member(cardOf(e.target.closest('[data-card]')));
-   if(e.target.closest('button')||!target&&e.target.closest('.folder,.subflow'))return;
+   const target=modelItem(e.target.closest(element));
+   if(e.target.closest('button:not(.frameName)')||!target&&e.target.closest('.folder,.subflow'))return;
    e.stopPropagation();e.preventDefault();
    if(!target){cancel();return;}
    if(!endpoint(target)||source.id===target.id){prompt.textContent='请选择另一个可用的图元 · Esc 取消';return;}

@@ -171,6 +171,7 @@ export async function parseProject(buffer,studio=false,resolve,created){
       if(!children.has(parent.id))children.set(parent.id,[]);
       children.get(parent.id).push(m);
     }
+    const relatedPackages=new Set(relations.flatMap(([,a,b])=>[a,b]).filter(id=>isPackage(info.get(id)?.type)));
     for(const v of parsed){
       for(const e of v.es){
         if(!sequence.has(e.kind)||e.visual||seen.has(e.semantic))continue;
@@ -178,7 +179,7 @@ export async function parseProject(buffer,studio=false,resolve,created){
         if(!a||!b)continue;
         seen.add(e.semantic);a.outgoing=(a.outgoing||0)+1;b.incoming=(b.incoming||0)+1;
       }
-      if(v.ns.some(n=>isPackage(n.kind)&&children.has(n.semantic)))
+      if(v.ns.some(n=>isPackage(n.kind)&&children.has(n.semantic)||n.packages.some(p=>relatedPackages.has(p.id))))
         v.packageView=packageProjection(v,children,relations);
     }
   }
@@ -268,19 +269,35 @@ export function packageProjection(view,children,relations=[]){
      present.set(m.id,id);
    }
  }
- if(!containers.size)return;
- const existing=new Set(es.map(e=>e.semantic));
- for(const [m,left,right] of relations){
-   const a=present.get(left),b=present.get(right);
-   if(!a||!b||existing.has(m.id)||![a,b].some(k=>k.startsWith('member-')))continue;
-   es.push({id:'member-edge-'+m.id,semantic:m.id,kind:m.type,label:m.name,derived:true,packageOnly:true,a,b,pa:'',pb:'',guard:'',doc:m.doc.join('\n')});
-   existing.add(m.id);
+ // A package can also be visible solely as an ancestor frame. Give it a
+ // semantic endpoint only if a relationship actually needs it in this view.
+ const frames=new Map(all.filter(n=>!n.external).flatMap(n=>n.packages.map(m=>[m.id,m])));
+ function endpoint(id){
+   if(present.has(id))return present.get(id);
+   const m=frames.get(id),key='member-'+id;
+   all.push({id:key,semantic:id,label:m.name,kind:m.type,role:roleOf(m.type),derived:true,packageOnly:true,
+     packages:m.parents.filter(p=>isPackage(p.type)),path:m.parents.map(p=>p.name),ports:[],portIds:[],doc:m.doc.join('\n')});
+   containers.add(id);present.set(id,key);return key;
  }
+ const existing=new Map(es.map((e,i)=>[e.semantic,i]));
+ for(const [m,left,right] of relations){
+   if(![left,right].every(k=>present.has(k)||frames.has(k)))continue;
+   const i=existing.get(m.id);
+   if(i!==undefined&&!es[i].projected)continue;
+   const a=endpoint(left),b=endpoint(right);
+   if(![a,b].some(k=>k.startsWith('member-')))continue;
+   // Sirius may draw a compartment link on the enclosing package. In this
+   // perspective restore the actual client and supplier, without a second edge.
+   const edge={id:es[i]?.id||'member-edge-'+m.id,semantic:m.id,kind:m.type,label:m.name,derived:true,packageOnly:true,a,b,pa:'',pb:'',guard:'',doc:m.doc.join('\n')};
+   if(i===undefined){existing.set(m.id,es.length);es.push(edge);}
+   else es[i]=edge;
+ }
+ if(!containers.size)return;
  // Preserve explicit package endpoints even when their members are unfolded.
  const endpoints=new Set(es.flatMap(e=>[e.a,e.b]));
  const ns=all.filter(n=>!containers.has(n.semantic)||endpoints.has(n.id)).map(n=>{
    if(!containers.has(n.semantic))return n;
-   return {...n,packages:[...n.packages,children.get(n.semantic)[0].parents.at(-1)],label:n.label+' · 包端点'};
+   return {...n,packages:[...n.packages,frames.get(n.semantic)||children.get(n.semantic)[0].parents.at(-1)],label:n.label+' · 包端点'};
  });
  return {...view,ns,es,byId:new Map(ns.map(n=>[n.id,n])),containers};
 }
