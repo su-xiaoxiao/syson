@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: EPL-2.0
-import {loadProject,project,arrange,caption,roles,occurrence} from './graph.js?v=6.2';
-import {hierarchy,packages,flow,arrangePackages,arrangeFlow} from './perspectives.js?v=6.2';
+import {loadProject,project,arrange,caption,roles,occurrence} from './graph.js?v=6.10';
+import {hierarchy,packages,flow,arrangePackages,arrangeFlow} from './perspectives.js?v=6.10';
 import {processPlan,performers,isStep} from './activity.js?v=6.2';
-import {controls,isControl,typeLabel} from './native.js?v=6.2';
+import {controls,isControl,typeLabel} from './native.js?v=6.10';
 import {icon} from './icons.js';
+import {canvasEditing} from './canvas-edit.js?v=6.10';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const control=(a,i,title,txt='',cls='')=>'<button data-act="'+a+'" title="'+title+'" aria-label="'+title+'" class="'+cls+'">'+(i?icon(i):'')+txt+'</button>';
 const badge=r=>'<span class="icon" style="--accent:'+roles[r][1]+'">'+icon(roles[r][2],16)+'</span>';
@@ -54,7 +55,7 @@ function cardHTML(c){
  const [title,color,symbol]=roles[c.role],n=c.nodes[0];
  const hero=c.height>150&&!c.fold;
  const cls=c.fold?'folder':hero?'goal':'unit';
- const chip='<div class="chip">'+icon(symbol,16)+esc(typeLabel(n.kind))+'</div>';
+ const chip='<div class="chip">'+icon(n.kind==='LibraryPackage'||n.kind==='Package'?'layers':symbol,16)+esc(typeLabel(n.kind))+(n.packageOnly?' · 包内投影':'')+'</div>';
  let body=chip+'<strong class="cut">'+esc(n.label)+'</strong>';
  if(hero)body=chip+'<h2>'+esc(n.label)+'</h2><p>'+esc(n.doc.split('｜')[0])+'</p>';
  if(c.fold)body='<div class="head">'+badge(c.role)+title+'<span class="push"></span><b>'+c.nodes.length+'</b></div>'+
@@ -85,7 +86,7 @@ function wireHTML(l,i,routing){
 }
 const markers='<defs>'+['arrow','blue'].map((k,i)=>'<marker id="'+k+'" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="'+(i?'#285ed7':'#8196ba')+'"/></marker>').join('')+'</defs>';
 function shell(){
- return '<link rel="stylesheet" href="/reader/reader.css?v=6.2"><main>'+
+ return '<link rel="stylesheet" href="/reader/reader.css?v=6.11"><main>'+
  '<header><div class="logo">'+icon('cube')+'SysON</div><span class="mode">阅读模式</span><div class="sep"></div><strong class="cut" id="project">模型工作区</strong><span class="push"></span>'+
  control('reload','reset','重新读取模型')+control('exit','pen','返回编辑器','返回编辑器','primary')+'</header>'+
  '<div class="workspace"><aside id="side"><div class="search">'+icon('zoom')+'<input aria-label="查找当前图元素" placeholder="查找元素、编号或代码"></div><div id="results"></div><div id="outline"></div></aside>'+
@@ -99,19 +100,22 @@ function shell(){
 }
 
 export function mount(root,pid,initial,exit,studio){
+ const displayed=()=>perspective==='package'&&v.packageView||v;
  root.innerHTML=shell();
  const $=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)],stage=$('#stage'),plane=$('#plane'),panel=$('#panel');
  const abort=new AbortController(), signal=abort.signal;
  let perspective=studio?(['flow','type'].includes(studio.initialMode)?studio.initialMode:'package'):'type',tree,context,near='',lastAnchor=null;
- const folded=new Map(),actors=performers(studio?.views||[]);
- let swim='none',overlay=false;
+ const resume=studio?.resume;
+ const folded=resume?.folded||new Map();
+ let actors=performers(studio?.views||[]);
+ let swim=resume?.swim||'none',overlay=false;
  const folds=()=>{
    const k=v.id+'/'+swim;
    if(!folded.has(k))folded.set(k,new Set());
    return folded.get(k);
  };
  const activityOptions=()=>({plan:context,closed:folds(),overlay});
- const snapshots=new Map();
+ const snapshots=resume?.snapshots||new Map();
  const stateKey=()=>v.id+'/'+perspective;
  if(studio){
    $('nav').insertAdjacentHTML('beforebegin','<div id="perspectives"><div class="modes" role="group" aria-label="画布组织方式">'+
@@ -156,8 +160,14 @@ export function mount(root,pid,initial,exit,studio){
    $('#side').hidden=true;
    studio.action=action;
    studio.inFlow=()=>perspective==='flow';
+   studio.saveState=()=>{
+     if(!v||!opened)return;
+     snapshots.set(stateKey(),opened);
+     return {id:v.id,perspective,snapshots,folded,swim,overlay,layout:$('#layout').value,routing:$('#routing').value};
+   };
    $('header').hidden=true;$('main').style.gridTemplateRows='1fr 34px';$('footer').lastChild.textContent='Studio';}
  function watch(el,event,fn,options={}){el.addEventListener(event,fn,{...options,signal});}
+ const editing=studio&&canvasEditing({root,stage,studio,watch,graph:()=>g,action,inspectCard,inspectEdge});
  function notify(msg){$('.notice').hidden=!msg;$('.notice').textContent=msg;}
  function paint(){
    plane.style.transform='translate('+x+'px,'+y+'px) scale('+zoom+')';
@@ -251,7 +261,12 @@ export function mount(root,pid,initial,exit,studio){
    for(const b of all('.controls button'))b.classList.toggle('active',b.dataset.act==='depth:'+depth);
    $('[data-act="depth:2"]').disabled=multi.length<2;
  }
- function highlight(id='',wire=-1){
+ function highlight(id='',wire=-1,pack=''){
+   for(const el of all('[data-frame]')){
+     const hit=el.dataset.frame===pack;
+     el.classList.toggle('selected',hit);
+     el.querySelector('.frameName').setAttribute('aria-pressed',String(hit));
+   }
    const neighbors=new Set(),related=new Set();
    if(id)neighbors.add(id);
    g.bundles.forEach((l,i)=>{
@@ -268,6 +283,11 @@ export function mount(root,pid,initial,exit,studio){
      el.classList.toggle('dim',neighbors.size>0&&!hit);el.classList.toggle('lit',hit);
    }
  }
+ function highlightPackage(id){
+   const box=g.boxes?.get(id);
+   highlight(box?.fold?box.id:'',-1,id);
+   return box;
+ }
  function closePanel(){
    studio?.clear();
    sel='';panel.hidden=true;panel.innerHTML='';
@@ -281,6 +301,8 @@ export function mount(root,pid,initial,exit,studio){
      return;
    }
    plane.innerHTML=(g.lanes||[]).map(laneHTML).join('')+(g.frames||[]).map(packageHTML).join('')+'<svg class="wires" width="'+size.width+'" height="'+size.height+'">'+markers+g.bundles.map((l,i)=>wireHTML(l,i,routing)).join('')+'</svg>'+g.cards.map(cardHTML).join('');
+   editing?.handles();
+   if(studio&&g.boxes?.has(studio.selection()))highlightPackage(studio.selection());
  }
  function around(f,centerView=true){
    const group=new Set(f.nodes.map(n=>g.owner.get(n.id)));
@@ -319,6 +341,28 @@ export function mount(root,pid,initial,exit,studio){
      paint();
    }
  }
+ async function prepare(target,hierarchy,plan){
+   const mode=$('#layout').value;
+   const next=perspective==='package'?packages(target,hierarchy,opened):
+     perspective==='flow'?flow(target,opened,{...activityOptions(),plan}):project(target,opened);
+   const dimensions=next.frames?arrangePackages(next,mode):next.steps?await arrangeFlow(next,elk,mode):await arrange(next,elk,mode);
+   return {next,dimensions};
+ }
+ function display(next,dimensions){
+   size=dimensions;g=next;restorePositions();
+   renderPlane();
+   const internal=g.cards.reduce((n,c)=>n+c.inside.length,0),total=displayed().es.length;
+   $('#status').textContent=displayed().ns.length+' 个元素　'+total+' 条关系'+(v.unresolved?'　另有 '+v.unresolved+' 条端点未解析':'');
+   $('#extra').textContent=internal?'组内 '+internal+' 条　组间 '+(total-internal)+' 条':'画布上 '+g.bundles.length+' 条连线';
+   $('#hint').textContent=g.steps?.length?'实线看流程 · 虚线看关联':g.frames?'点加号展开 · 点数字看关系':g.cards.some(c=>c.fold)?'点卡片看成员 · 点数字看关系':'滚轮缩放 · 拖动平移 · 点元素看上下游';
+   if(g.steps){
+     $('#status').textContent='图内 '+g.steps.length+' 条接续或转移 · '+(overlay?'已叠加 ':'未叠加 ')+(total-g.steps.length)+' 条关联'+(v.unresolved?' · '+v.unresolved+' 条未解析':'');
+     $('#extra').textContent=(v.virtual?'投影 ':'原图 ')+v.ns.length+' 个元素 · '+total+' 条关系';
+     $('#hint').textContent=overlay?'虚线为叠加关联':'方括号为守卫 · 点元素查看类型';
+   }
+   if(studio)$('#hint').textContent+=' · 双击编辑 · 右键操作';
+   notify(g.steps&&!g.cards.length?'当前视图没有可显示的接续或转移。可点「叠加关联」查看其余元素，或切换视图。':'');
+ }
  let arranging;
  function draw(focus='',full=false,keep=false){
    const job=layoutGraph(focus,full,keep);
@@ -330,28 +374,18 @@ export function mount(root,pid,initial,exit,studio){
    if(!keep)closePanel();notify('正在排列元素与连线…');
    try{
      outline();
-     const mode=$('#layout').value;
-     const next=perspective==='package'?packages(v,tree,opened):perspective==='flow'?flow(v,opened,activityOptions()):project(v,opened);
-     const dimensions=next.frames?arrangePackages(next,mode):next.steps?await arrangeFlow(next,elk,mode):await arrange(next,elk,mode);
+     const {next,dimensions}=await prepare(v,tree,context);
      if(ticket!==seq||signal.aborted)return;
-     size=dimensions;g=next;restorePositions();
-     renderPlane();
-     const internal=g.cards.reduce((n,c)=>n+c.inside.length,0),total=v.es.length;
-     $('#status').textContent=v.ns.length+' 个元素　'+total+' 条关系'+(v.unresolved?'　另有 '+v.unresolved+' 条端点未解析':'');
-     $('#extra').textContent=internal?'组内 '+internal+' 条　组间 '+(total-internal)+' 条':'画布上 '+g.bundles.length+' 条连线';
-     $('#hint').textContent=g.steps?.length?'实线看流程 · 虚线看关联':g.frames?'点加号展开 · 点数字看关系':g.cards.some(c=>c.fold)?'点卡片看成员 · 点数字看关系':'滚轮缩放 · 拖动平移 · 点元素看上下游';
-     if(g.steps){
-       $('#status').textContent='图内 '+g.steps.length+' 条接续或转移 · '+(overlay?'已叠加 ':'未叠加 ')+(total-g.steps.length)+' 条关联'+(v.unresolved?' · '+v.unresolved+' 条未解析':'');
-       $('#extra').textContent=(v.virtual?'投影 ':'原图 ')+v.ns.length+' 个元素 · '+total+' 条关系';
-       $('#hint').textContent=overlay?'虚线为叠加关联':'方括号为守卫 · 点元素查看类型';
-     }
-     notify(g.steps&&!g.cards.length?'当前视图没有可显示的接续或转移。可点「叠加关联」查看其余元素，或切换视图。':'');fit(full);reposition();
+     display(next,dimensions);
+     fit(full);reposition();
      if(near)around(tree.index.get(near));
      if(focus&&g.owner.has(focus))inspectNode(focus,true);
      return true;
    }catch(err){if(ticket===seq)notify('排版失败，请重试或返回编辑器。'+err.message);}
  }
  function choose(view,keep=false){
+   editing?.cancel();
+   const restoreState=!v&&resume?.id===view.id;
    if(v)snapshots.set(stateKey(),opened);
    v=view;tree=hierarchy(v);near='';lastAnchor=null;
    context=processPlan(v,actors,swim);
@@ -359,6 +393,10 @@ export function mount(root,pid,initial,exit,studio){
    opened=snapshots.get(stateKey())||new Set();
    if(perspective==='type'&&!snapshots.has(stateKey())&&(v.groups.size===1||v.ns.length<=10))opened=new Set(v.groups.keys());
    $('input').value='';search();$('#layout').value='auto';studio?.view(v);
+   if(restoreState){
+     overlay=resume.overlay;
+     $('#layout').value=resume.layout;$('#routing').value=resume.routing;$('#swim').value=swim;
+   }
    if(!studio&&innerWidth<980)$('#side').hidden=true;
    return draw('',false,keep);
  }
@@ -384,7 +422,7 @@ export function mount(root,pid,initial,exit,studio){
  }
  function edgeButton(e){
    const label=e.guard||e.label;
-   return '<button class="rel" data-act="edge:'+esc(e.id)+'"><small>'+esc(label)+'</small>'+esc(nameOf(v,e.a))+' → '+esc(nameOf(v,e.b))+'</button>';
+   return '<button class="rel" data-act="edge:'+esc(e.id)+'"><small>'+esc(label)+'</small>'+esc(nameOf(displayed(),e.a))+' → '+esc(nameOf(displayed(),e.b))+'</button>';
  }
  const listEdges=es=>es.map(edgeButton).join('');
  function show(title,html){
@@ -399,11 +437,11 @@ export function mount(root,pid,initial,exit,studio){
  const doc=s=>s.split('｜').filter(Boolean).map((p,i)=>'<p class="'+(i?'source':'')+'">'+esc(p.trim())+'</p>').join('');
 
  function inspectNode(id,move=false){
-   const n=v.byId.get(id);if(!n)return;
+   const n=displayed().byId.get(id);if(!n)return;
    const c=g.owner.get(id);sel=id;
    if(n.external){show('标准库引用','<h3>'+esc(n.label)+'</h3><p>'+esc(n.kind)+'</p>'+meta(n));highlight(c.id);return;}
    if(studio&&studio.views.info.has(n.semantic))return studio.pick(n.semantic,move&&studio.follows());
-   const input=v.es.filter(e=>e.b===id),output=v.es.filter(e=>e.a===id);
+   const input=displayed().es.filter(e=>e.b===id),output=displayed().es.filter(e=>e.a===id);
    show(roles[n.role][0],'<h3>'+esc(n.label)+'</h3><div class="path">'+esc(n.path.join(' / '))+'</div>'+
      (c.fold?control('reveal','focus','在图中展开此元素','展开所在组并定位','jump'):'')+
      (n.ports.length?'<p>端口　'+esc(n.ports.join('、'))+'</p>':'')+
@@ -413,6 +451,7 @@ export function mount(root,pid,initial,exit,studio){
  }
  function inspectCard(c){
    if(!c.fold)return inspectNode(c.nodes[0].id);
+   if(c.folder&&v.packageView?.containers.has(c.folder.id)&&studio)return studio.pick(c.folder.id,false);
    if(c.step){
      show('动作分组 · '+c.segment.name,'<h3>'+c.nodes.length+' 个动作</h3>'+control('fold:'+esc(c.id),'more','展开到画布','展开到画布','jump')+
        '<p>按包内连通性折叠。组内各入口和出口不一定互通。</p>'+c.nodes.map(nodeButton).join('')+
@@ -434,14 +473,14 @@ export function mount(root,pid,initial,exit,studio){
    const i=g.bundles.findIndex(l=>l.edges.includes(e));
    const active=i<0?g.owner.get(e.a).id:'';sel='';
    show('关系详情','<h3>'+esc(e.label)+'</h3><div class="path">'+esc(edgeType(e))+' · '+esc(e.kind)+'</div>'+
-    (e.guard?'<p>条件　'+esc(e.guard)+'</p>':'')+'<h4>源端 '+esc(e.pa)+'</h4>'+nodeButton(v.byId.get(e.a))+
-    '<h4>目标端 '+esc(e.pb)+'</h4>'+nodeButton(v.byId.get(e.b))+doc(e.doc)+meta(e));
+    (e.guard?'<p>条件　'+esc(e.guard)+'</p>':'')+'<h4>源端 '+esc(e.pa)+'</h4>'+nodeButton(displayed().byId.get(e.a))+
+    '<h4>目标端 '+esc(e.pb)+'</h4>'+nodeButton(displayed().byId.get(e.b))+doc(e.doc)+meta(e));
    highlight(active,i);
  }
  function search(){
    const q=$('input').value.toLocaleLowerCase().trim();
    $('#outline').hidden=!!q;
-   const matches=q?v.ns.filter(n=>(n.label+' '+n.doc).toLocaleLowerCase().includes(q)):[];
+   const matches=q?displayed().ns.filter(n=>(n.label+' '+n.doc).toLocaleLowerCase().includes(q)):[];
    $('#results').innerHTML=q?'<h4>当前视图 · '+matches.length+' 项</h4>'+matches.map(nodeButton).join(''):'';
  }
  function action(key){
@@ -483,7 +522,7 @@ export function mount(root,pid,initial,exit,studio){
        zoom=prev.z;x=prev.x-(card.x+card.width/2)*zoom;y=prev.y-(card.y+card.height/2)*zoom;paint();
      });
    }
-   if(a==='package')return studio.pick(id,false);
+   if(a==='package')return studio?studio.pick(id,false):action('near:'+id);
    if(a==='unfocus'){near='';highlight();outline();fit();return;}
    if(a==='near'){
      closePanel();near=id;outline();around(tree.index.get(id));return;
@@ -497,14 +536,14 @@ export function mount(root,pid,initial,exit,studio){
        opened.delete(id);
        for(const k of tree.groups)if(k.path.includes(f))opened.delete(k.id);
      }else opened.add(id);
-     return draw();
+     return draw('',false,!!g?.boxes?.has(studio?.selection()));
    }
    if(a==='depth'){
      near='';
      if(perspective==='package'){
        const before=opened;
        opened=new Set(tree.groups.filter(f=>id==='3'||id==='2'&&f.path.every(a=>!tree.index.has(a.id)||before.has(a.id))).map(f=>f.id));
-       return draw('',true);
+       return draw('',true,!!g?.boxes?.has(studio?.selection()));
      }
      const grouping=perspective==='flow'?context.contexts:v.groups;
      const candidates=Object.keys(roles).filter(k=>grouping.get(k)?.length>1);
@@ -525,22 +564,31 @@ export function mount(root,pid,initial,exit,studio){
      return draw();
    }
    if(!g)return;
-   if(a==='reveal'){opened.add(v.byId.get(sel).role);return draw(sel);}
-   if(a==='node'&&studio&&!v.byId.get(id)?.external)return studio.pick(v.byId.get(id).semantic,true);
+   if(a==='reveal'){opened.add(displayed().byId.get(sel).role);return draw(sel);}
+   if(a==='node'&&studio&&!displayed().byId.get(id)?.external)return studio.pick(displayed().byId.get(id).semantic,true);
    if(a==='node')return inspectNode(id,true);
-   if(a==='edge'&&studio&&!v.es.find(e=>e.id===id)?.visual)return studio.pick(v.es.find(e=>e.id===id).semantic,true);
-   if(a==='edge')return inspectEdge(v.es.find(e=>e.id===id),true);
+   if(a==='edge'&&studio&&!displayed().es.find(e=>e.id===id)?.visual)return studio.pick(displayed().es.find(e=>e.id===id).semantic,true);
+   if(a==='edge')return inspectEdge(displayed().es.find(e=>e.id===id),true);
    if(a==='close'){if(near){near='';outline();}closePanel();return;}
    if(a==='fit')fit();
    if(a==='reset')change(1);
    if(a==='plus'||a==='minus')change(zoom*(a==='plus'?1.25:.8));
  }
- watch(root,'click',e=>{
-   if(near&&e.target.closest('[data-card],[data-wire]')){near='';outline();}
-   if(skipClick){skipClick=false;return;}
-   const button=e.target.closest('[data-act]');
+ // Opening the inspector can move the card away from the second click.
+ // Delay only selections that can resize the canvas, never toolbar actions.
+ let pendingPick;
+ const stopPick=()=>clearTimeout(pendingPick);
+ if(studio){
+   watch(document,'pointerdown',stopPick,{capture:true});
+   watch(document,'keydown',stopPick,{capture:true});
+   signal.addEventListener('abort',stopPick,{once:true});
+ }
+ function clickTarget(target){
+   if(!stage.isConnected||!root.contains(target))return;
+   if(near&&target.closest('[data-card],[data-wire]')){near='';outline();}
+   const button=target.closest('[data-act]');
    if(button)return action(button.dataset.act);
-   const card=e.target.closest('[data-card]'),wire=e.target.closest('[data-wire]');
+   const card=target.closest('[data-card]'),wire=target.closest('[data-wire]');
    if(card)return inspectCard(g.cards.find(c=>c.id===card.dataset.card));
    if(wire){
      const i=+wire.dataset.wire,l=g.bundles[i];
@@ -548,6 +596,17 @@ export function mount(root,pid,initial,exit,studio){
      sel='';highlight('',i);
      show('组间关系','<h3>'+esc(groupName(l.a))+(l.both?' ↔ ':' → ')+esc(groupName(l.b))+'</h3><div class="path">共 '+l.edges.length+' 条，按原图方向</div>'+listEdges(l.edges));
    }
+ }
+ watch(root,'click',e=>{
+   if(skipClick){skipClick=false;return;}
+   const target=e.target;
+   if(studio&&e.detail&&target.closest('[data-card],[data-wire],.frameName')&&!target.closest('button:not(.frameName)')){
+     if(e.detail===2){stopPick();return;}
+     if(studio.mayResize()){
+       pendingPick=setTimeout(()=>clickTarget(target),290);return;
+     }
+   }
+   clickTarget(target);
  });
  watch(root,'keydown',e=>{
    e.stopPropagation();
@@ -577,7 +636,8 @@ export function mount(root,pid,initial,exit,studio){
      drag={x:e.clientX,y:e.clientY,c,card,ox:c.x,oy:c.y};
      card.setPointerCapture(e.pointerId);return;
    }
-   drag={x:e.clientX,y:e.clientY,ox:x,oy:y};stage.setPointerCapture(e.pointerId);stage.classList.add('grab');
+   drag={x:e.clientX,y:e.clientY,ox:x,oy:y,pack:e.target.closest('[data-frame]')?.dataset.frame};
+   stage.setPointerCapture(e.pointerId);stage.classList.add('grab');
  });
  watch(stage,'pointermove',e=>{
    if(!drag)return;
@@ -590,6 +650,8 @@ export function mount(root,pid,initial,exit,studio){
      $('.wires').innerHTML=markers+g.bundles.map((l,i)=>wireHTML(l,i,$('#routing').value)).join('');
      return;
    }
+   if(!drag.panned&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<3)return;
+   drag.panned=true;
    x=drag.ox+e.clientX-drag.x;y=drag.oy+e.clientY-drag.y;paint();
  });
  watch(stage,'pointerup',e=>{
@@ -599,7 +661,10 @@ export function mount(root,pid,initial,exit,studio){
        localStorage.setItem(positionKey(),JSON.stringify(Object.fromEntries(g.cards.filter(c=>c.placed).map(c=>[c.id,[c.x,c.y]]))));
        $('#hint').textContent='位置已保存在本机 · 重新自动布局可复位';
      }catch{$('#hint').textContent='当前浏览器无法保存位置';}
-   }else if(drag&&!drag.c&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<3&&(studio||!panel.hidden))action('close');
+   }else if(drag&&!drag.c&&!drag.panned&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<3){
+     if(studio&&drag.pack)action('package:'+drag.pack);
+     else if(studio||!panel.hidden)action('close');
+   }
    drag=null;stage.classList.remove('grab');
  });
  watch(stage,'pointercancel',()=>{drag=null;stage.classList.remove('grab');});
@@ -608,7 +673,7 @@ export function mount(root,pid,initial,exit,studio){
  if(studio){
    let request=0,currentWidth=stage.clientWidth;
    function keepVisible(){
-     const item=occurrence(v,studio.selection());
+     const item=occurrence(displayed(),studio.selection());
      if(!item)return;
      const cards=(item.a?[item.a,item.b]:[item.id]).map(id=>g.owner.get(id));
      if(cards.some(c=>!c||c.fold))return;
@@ -623,12 +688,30 @@ export function mount(root,pid,initial,exit,studio){
    resize=new ResizeObserver(()=>{
      const delta=stage.clientWidth-currentWidth;
      currentWidth=stage.clientWidth;
-     if(size&&delta&&studio.follows()){
-       if(g.cards.length<=12&&!studio.selection())fit();
-       else{x+=delta/2;keepVisible();paint();}
+     if(size&&delta<0&&studio.follows()&&studio.selection()){
+       keepVisible();paint();
      }
    });
    resize.observe(stage);
+   // Build the next layout before touching the visible diagram. A failed request
+   // leaves the workspace intact. An edit is not a navigation or a fit command.
+   studio.refresh=async (received,target,commit)=>{
+     const ticket=++seq;
+     const nextTree=hierarchy(target),nextActors=performers(received);
+     const plan=processPlan(target,nextActors,swim);
+     const {next,dimensions}=await prepare(target,nextTree,plan);
+     if(ticket!==seq||signal.aborted)throw Error('视图已切换，请重新读取模型。');
+     request++;
+     editing?.cancel();
+     studio.views=received;views=received.filter(a=>a.ns.length);
+     v=target;tree=nextTree;actors=nextActors;context=plan;
+     if(!tree.index.has(near))near='';
+     lastAnchor=null;sel='';
+     commit();
+     outline();display(next,dimensions);
+     if(near)around(tree.index.get(near),false);
+     else if(studio.selection())await studio.focus(studio.selection(),false);
+   };
    studio.open=target=>{
      request++;
      return choose(target,true);
@@ -637,7 +720,7 @@ export function mount(root,pid,initial,exit,studio){
      const run=++request;
      if(arranging&&(!await arranging||run!==request||signal.aborted))return false;
      if(near&&semantic){near='';outline();}
-     if(tree.index.has(semantic)&&move&&perspective!=='package'){
+     if((tree.index.has(semantic)||occurrence(v.packageView,semantic)?.packageOnly)&&move&&perspective!=='package'){
        snapshots.set(stateKey(),opened);perspective='package';
        opened=snapshots.get(stateKey())||new Set();
        if(!await draw('',false,true)||run!==request)return false;
@@ -652,14 +735,13 @@ export function mount(root,pid,initial,exit,studio){
          f.path.filter(a=>tree.index.has(a.id)).forEach(a=>opened.add(a.id));
          if(!await draw('',false,true)||run!==request)return false;
        }
-       const box=g.boxes.get(semantic);
-       highlight();
-       if(box){around(f,false);if(move)frame([box]);}
+       const box=highlightPackage(semantic);
+       if(box&&move)frame([box]);
        return !!box;
      }
-     const item=occurrence(v,semantic);
+     const item=occurrence(displayed(),semantic);
      if(!item||!g){if(g)highlight();return false;}
-     const nodes=item.a?[v.byId.get(item.a),v.byId.get(item.b)]:[item];
+     const nodes=item.a?[displayed().byId.get(item.a),displayed().byId.get(item.b)]:[item];
       if(perspective==='flow'&&move&&(!overlay&&((item.a&&!isStep(item))||nodes.some(n=>!g.owner.has(n.id))))){
         overlay=true;
         if(!await draw('',false,true)||run!==request)return false;

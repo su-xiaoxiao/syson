@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: EPL-2.0
-import {connect} from './graph.js?v=6.2';
+import {connect} from './graph.js?v=6.10';
 import {route} from './routes.js?v=6.2';
 
 export {isStep,flow,arrangeFlow} from './activity.js?v=6.2';
 const hues=['#3164ce','#008170','#8753ba','#ad6411','#096d98','#5163a4'];
 // Use semantic identity. A diagram may expose only a subset of a package's members.
 export function hierarchy(view){
+ view=view.packageView||view;
  const top={children:[],direct:[],nodes:view.ns}, index=new Map(), paths=new Map();
  for(const n of view.ns){
    let parent=top;
@@ -19,7 +20,7 @@ export function hierarchy(view){
    }
    parent.direct.push(n);paths.set(n.id,path);
  }
- const root=!top.direct.length&&top.children.length===1&&top.children[0].children.length?top.children[0]:top;
+ const root=!view.containers&&!top.direct.length&&top.children.length===1&&top.children[0].children.length?top.children[0]:top;
  const groups=[];
  function visit(group,depth,color){
    group.children.sort((a,b)=>(a.meta.order-b.meta.order)||a.name.localeCompare(b.name,'zh-CN',{numeric:true}));
@@ -53,7 +54,7 @@ export function packages(view,tree,open){
    return [...f.children.map(build),...f.direct.map(n=>add({id:n.id,nodes:[n],role:n.role,inside:[],width:216,height:84}))];
  }
  const children=contents(tree.root);
- return {...connect(view,cards,owner,true),frames,boxes,children};
+ return {...connect(view.packageView||view,cards,owner,true),frames,boxes,children};
 }
 
 // Fixed sibling order keeps unrelated groups in their slots when the user opens a branch.

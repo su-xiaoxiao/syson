@@ -26,7 +26,7 @@ export const typeLabel=k=>controls[k]?.[0]||({
   FlowUsage:'流',PartUsage:'部件',PartDefinition:'部件定义',ItemUsage:'项',ItemDefinition:'项定义',
   VerificationCaseUsage:'验证用例',VerificationCaseDefinition:'验证用例定义',RequirementUsage:'需求',
   RequirementDefinition:'需求定义',SatisfyRequirementUsage:'满足需求',RequirementVerificationMembership:'验证成员',
-  InterfaceUsage:'接口',AllocationUsage:'分配',Dependency:'依赖',PortUsage:'端口',Package:'包'
+  InterfaceUsage:'接口',AllocationUsage:'分配',Dependency:'依赖',PortUsage:'端口',Package:'包',LibraryPackage:'标准库包'
 })[k]||k;
 
 // RequirementVerificationMembership points from a verification objective to its actual requirement.

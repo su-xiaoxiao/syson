@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: EPL-2.0
+import {isPackage,isKind,memberCounts} from './semantics.js?v=6.10';
 import {fieldSource} from './fields.js';
-import {typeLabel,roleOf,sequence,isControl,isAction,nativeBehaviors,transitionText,verificationLinks} from './native.js?v=6.2';
+import {typeLabel,roleOf,sequence,isControl,isAction,nativeBehaviors,transitionText,verificationLinks} from './native.js?v=6.10';
 // Read only diagram and document entries from SysON's same-origin project export.
 // Remove the presentation brackets as a pair. Keep quoted names in expressions.
 export function guardText(text='') {
@@ -36,7 +37,17 @@ async function entries(buffer) {
   return {docs,views,names};
 }
 
-export async function loadProject(id,signal,studio=false,progress=()=>{}){
+// Keep derived endpoint IDs only as long as their source model is in use.
+// Reuse requires an explicit previous snapshot and identical structure across ALL
+// documents. Labels and paths are always rebuilt from the new server response.
+const endpointsByModel=new WeakMap();
+export async function structureKey(docs){
+  if(!globalThis.crypto?.subtle)return null;
+  const serialized=JSON.stringify(docs,(k,v)=>k==='declaredName'||k==='declaredShortName'?undefined:v);
+  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(serialized));
+  return new Uint8Array(hash).join('.');
+}
+export async function loadProject(id,signal,studio=false,progress=()=>{},created,previous){
   const key=encodeURIComponent(id), options={cache:'no-store',signal};
   const endpoint='/api/studio/'+key;
   let response=await fetch(endpoint+'/snapshot',options);
@@ -47,17 +58,25 @@ export async function loadProject(id,signal,studio=false,progress=()=>{}){
   }
   if(!response.ok) throw Error('无法读取项目 · HTTP '+response.status);
   const one=fieldSource(id);
-  let batch;
-  async function behavior(){
+  let batch,cache;
+  async function behavior(docs){
+    const old=endpointsByModel.get(previous);
+    const fingerprint=await structureKey(docs).catch(()=>null);
+    if(fingerprint&&old?.id===id&&old.fingerprint===fingerprint){
+      cache=old;
+      return old.endpoints;
+    }
     progress('正在解析行为关系…');
     const res=await fetch(endpoint+'/behavior',options);
     if(!res.ok)return null;
     const rows=await res.json();
-    return new Map(rows.map(row=>[row['@id'],row]));
+    const endpoints=new Map(rows.map(row=>[row['@id'],row]));
+    if(fingerprint)cache={id,fingerprint,endpoints};
+    return endpoints;
   }
-  async function resolve(elementId){
+  async function resolve(elementId,docs){
     if(available){
-      batch??=behavior().catch(()=>null);
+      batch??=behavior(docs).catch(()=>null);
       const rows=await batch;
       if(rows?.has(elementId))return rows.get(elementId);
     }
@@ -66,10 +85,12 @@ export async function loadProject(id,signal,studio=false,progress=()=>{}){
   }
   const bytes=await response.arrayBuffer();
   progress('正在构建模型树…');
-  return parseProject(bytes,studio,studio?resolve:undefined);
+  const parsed=await parseProject(bytes,studio,studio?resolve:undefined,created);
+  if(cache)endpointsByModel.set(parsed,cache);
+  return parsed;
 }
 
-export async function parseProject(buffer,studio=false,resolve){
+export async function parseProject(buffer,studio=false,resolve,created){
   const {views,docs,names}=await entries(buffer);
   let docId;
   const represented=new Set(views.flatMap(v=>[...v.representation.nodes,...v.representation.edges].map(x=>x.targetObjectId)));
@@ -82,10 +103,14 @@ export async function parseProject(buffer,studio=false,resolve){
       const d=obj.data, type=obj.eClass.split(':').pop();objects.set(obj.id,obj);
       if(type==='Documentation' && parents.length) parents.at(-1).doc.push(d.body||'');
       const label=d.declaredName||d.declaredShortName;
-      const include=studio&&(represented.has(obj.id)||isControl(type)||isAction(type)||type==='StateUsage'||
+      const include=studio&&(created?.has(obj.id)||represented.has(obj.id)||isControl(type)||isAction(type)||type==='StateUsage'||
         (sequence.has(type)&&parents.at(-1)?.type!=='TransitionUsage'));
       if(label||include&&d.elementId){
         const item={id:obj.id,order:info.size,elementId:d.elementId,docId,name:label||typeLabel(type)+' · 未命名 '+obj.id.slice(0,6),unnamed:!label,type,doc:[],parents};
+        if(studio&&d.ownedRelationship){
+          // Membership objects may be unnamed and absent from the visible tree.
+          item.counts=memberCounts(d.ownedRelationship);
+        }
         info.set(obj.id,item);
         next=[...parents,item];
       }
@@ -93,9 +118,10 @@ export async function parseProject(buffer,studio=false,resolve){
     for(const v of Object.values(obj))walk(v,next);
   }
   docs.forEach(d=>{docId=d.id;walk(d.content);});
+  let relations=[];
   if(studio){
-    extendViews(views,objects,info,docs);
-    await nativeBehaviors(views,objects,info,resolve);
+    relations=extendViews(views,objects,info,docs);
+    await nativeBehaviors(views,objects,info,resolve?id=>resolve(id,docs):undefined);
   }
   const collator=new Intl.Collator('zh-CN',{numeric:true});
   const order=(a,b)=>collator.compare(a.label,b.label);
@@ -106,7 +132,7 @@ export async function parseProject(buffer,studio=false,resolve){
       const kind=meta?.type||n.targetObjectKind?.split('=').pop()||'Element';
       const role=roleOf(kind);
       const node={id:n.id,external:!!n.external,derived:!!n.derived,semantic:n.targetObjectId,label:meta?.name||n.targetObjectLabel||kind,kind,role,
-        packages:parents.filter(p=>p.type==='Package'),path:parents.map(p=>p.name),doc:meta?.doc.join('\n')||'',ports:[],portIds:[]};
+        packages:parents.filter(p=>isPackage(p.type)),path:parents.map(p=>p.name),doc:meta?.doc.join('\n')||'',ports:[],portIds:[]};
       ns.push(node);
       function index(v){
         ends.set(v.id,{node,portId:v.targetObjectId,port:v.borderNode?v.targetObjectLabel:''});
@@ -137,6 +163,25 @@ export async function parseProject(buffer,studio=false,resolve){
     }
     return {id:view.id,behavior:!!view.behavior,virtual:!!view.virtual,target:view.targetObjectId,label:view.label,ns,es,groups,byId,unresolved};
   });
+  if(studio){
+    const children=new Map(),seen=new Set();
+    for(const m of info.values()){
+      const parent=m.parents.at(-1);
+      if(!parent||!isPackage(parent.type))continue;
+      if(!children.has(parent.id))children.set(parent.id,[]);
+      children.get(parent.id).push(m);
+    }
+    for(const v of parsed){
+      for(const e of v.es){
+        if(!sequence.has(e.kind)||e.visual||seen.has(e.semantic))continue;
+        const a=info.get(v.byId.get(e.a)?.semantic),b=info.get(v.byId.get(e.b)?.semantic);
+        if(!a||!b)continue;
+        seen.add(e.semantic);a.outgoing=(a.outgoing||0)+1;b.incoming=(b.incoming||0)+1;
+      }
+      if(v.ns.some(n=>isPackage(n.kind)&&children.has(n.semantic)))
+        v.packageView=packageProjection(v,children,relations);
+    }
+  }
   parsed.info=info;
   parsed.verification=verificationLinks(objects,info);
   if(studio){
@@ -201,6 +246,43 @@ function extendViews(views,objects,info,docs){
        sourceId:index.get(a),targetId:index.get(b),derived:true});
    }
  }
+ return edges;
+}
+
+// Only the package perspective augments explicitly represented packages.
+// No implicit exposure, native occurrence or edit target is created.
+export function packageProjection(view,children,relations=[]){
+ const all=[...view.ns],es=[...view.es],visited=new Set(),containers=new Set();
+ const present=new Map(all.map(n=>[n.semantic,n.id]));
+ for(const n of all){
+   if(!isPackage(n.kind)||visited.has(n.semantic)||n.external)continue;
+   visited.add(n.semantic);
+   for(const m of children.get(n.semantic)||[]){
+     if(isKind(m.type,'Relationship')&&!isKind(m.type,'Usage'))continue;
+     if(['AllocationUsage','SuccessionAsUsage','TransitionUsage'].includes(m.type))continue;
+     containers.add(n.semantic);
+     if(present.has(m.id))continue;
+     const id='member-'+m.id;
+     all.push({id,semantic:m.id,label:m.name,kind:m.type,role:roleOf(m.type),derived:true,packageOnly:true,
+       packages:m.parents.filter(p=>isPackage(p.type)),path:m.parents.map(p=>p.name),ports:[],portIds:[],doc:m.doc.join('\n')});
+     present.set(m.id,id);
+   }
+ }
+ if(!containers.size)return;
+ const existing=new Set(es.map(e=>e.semantic));
+ for(const [m,left,right] of relations){
+   const a=present.get(left),b=present.get(right);
+   if(!a||!b||existing.has(m.id)||![a,b].some(k=>k.startsWith('member-')))continue;
+   es.push({id:'member-edge-'+m.id,semantic:m.id,kind:m.type,label:m.name,derived:true,packageOnly:true,a,b,pa:'',pb:'',guard:'',doc:m.doc.join('\n')});
+   existing.add(m.id);
+ }
+ // Preserve explicit package endpoints even when their members are unfolded.
+ const endpoints=new Set(es.flatMap(e=>[e.a,e.b]));
+ const ns=all.filter(n=>!containers.has(n.semantic)||endpoints.has(n.id)).map(n=>{
+   if(!containers.has(n.semantic))return n;
+   return {...n,packages:[...n.packages,children.get(n.semantic)[0].parents.at(-1)],label:n.label+' · 包端点'};
+ });
+ return {...view,ns,es,byId:new Map(ns.map(n=>[n.id,n])),containers};
 }
 
 // Port occurrences belong to the containing card in a representation.
@@ -209,6 +291,7 @@ export function occurrence(view,id){
 }
 export function locations(views,current,id,manual=false){
   const candidates=views.filter(v=>v.target===id||occurrence(v,id));
+  if(!candidates.length)candidates.push(...views.filter(v=>v.packageView?.containers.has(id)||occurrence(v.packageView,id)));
   if(candidates.includes(current)){
     if(!manual)return [current];
     return [current,...candidates.filter(v=>v!==current)];

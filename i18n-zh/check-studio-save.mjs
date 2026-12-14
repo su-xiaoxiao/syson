@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: EPL-2.0
+import assert from 'node:assert/strict';
+import {SysON,formDraft} from '../frontend/syson/public/reader/api.js';
+import {structureKey} from '../frontend/syson/public/reader/graph.js';
+
+const docs=[{id:'one',content:[{id:'a',data:{declaredName:'A',target:'b'}}]},{id:'two',content:[]}];
+const old=await structureKey(docs);
+assert.ok(old);
+docs[0].content[0].data.declaredName='Renamed';
+docs[0].content[0].data.declaredShortName='R';
+assert.equal(await structureKey(docs),old);
+docs[0].content[0].data.target='c';
+assert.notEqual(await structureKey(docs),old);
+docs[0].content[0].data.target='b';
+docs[1].content.push({id:'c'});
+assert.notEqual(await structureKey(docs),old);
+
+const doc={id:'one',name:'Model.sysml'},item={id:'parent',docId:doc.id};
+const d={documentId:doc.id,snapshotId:'snap',text:'package P;'},api=new SysON();
+let reads=0,writes=0,checks=0,fallbacks=0;
+const node={id:'rep',label:doc.name,description:{id:'syson-textual-view'}};
+api.query=async()=>({representations:{edges:[{node}]}});
+api.readText=async id=>{assert.equal(id,node.id);reads++;return d;};
+api.validate=async(draft,t)=>{assert.equal(draft,d);assert.equal(t,'package Q;');checks++;return [];};
+api.text=async id=>{assert.equal(id,item.id);fallbacks++;return {...d,snapshotId:'new'};};
+api.edit=async(action,input)=>{
+  assert.equal(action,'saveTextualDraft');
+  assert.deepEqual(input,{id:'change',documentId:doc.id,snapshotId:d.snapshotId,text:'package Z;'});
+  writes++;
+  throw Error('model conflict');
+};
+const source=formDraft(api);
+source.prepare(doc);source.prepare(doc);
+source.preview(()=> 'discard this');
+source.preview(()=> 'package Q;');
+await new Promise(resolve=>setTimeout(resolve,600));
+assert.deepEqual([checks,reads,writes,fallbacks],[1,1,0,0]);
+const snapshot=await source.take(item);
+assert.equal(snapshot,d);
+await assert.rejects(api.save(snapshot,'package Z;','change'),/model conflict/);
+await assert.rejects(api.save({...d,readOnly:true},'package Z;','change'),/只读/);
+assert.deepEqual([checks,writes],[1,1]);
+assert.equal((await source.take(item)).snapshotId,'new');
+api.readText=async()=>({...d,documentId:'two'});
+source.prepare(doc);
+assert.equal((await source.take(item)).snapshotId,'new');
+api.query=async()=>({representations:{edges:[{node},{node}]}});
+source.prepare(doc);
+assert.equal((await source.take(item)).snapshotId,'new');
+api.query=async()=>{throw Error('offline');};
+source.prepare(doc);
+assert.equal((await source.take(item)).snapshotId,'new');
+assert.deepEqual([checks,writes,fallbacks],[1,1,4]);
+console.log('PASS Save preparation, document identity, final payload, conflict reporting and endpoint invalidation');
