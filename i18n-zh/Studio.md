@@ -4,6 +4,12 @@
 
 Studio 顶栏右侧的「原版 SysON」可以切回原生页面。项目库返回原生项目列表，建模页打开同一项目的当前视图。行为投影、包内投影等仅在 Studio 中存在，切回时会打开该项目的原生编辑器。
 
+## 模型树
+
+树节点和搜索结果按 SysML 元类型显示图标。图标右下角的蓝色菱形标记定义，悬停可查看类型和名称。默认使用 SysON 同源图标，缺失或重复的类型由 Studio 补充。无法识别的扩展类型显示通用图标并保留原类型名。
+
+运行 `node i18n-zh/check-studio-icons.mjs` 检查元类型覆盖、原生资源、重复图标和未知类型回退。
+
 ## 画布编辑
 
 - 选中模型元素或关系后，属性栏直接订阅原版 SysON 的 detailsEvent。右键「编辑属性」也可展开右栏。核心和高级字段取自当前表单，读写权限及选项由服务端提供。每次修改一个字段并确认保存，可在「查看 SysML 计算属性」中按需读取 REST 数据。双击或按 F2 编辑完整图形标签。点击空白处会保留右栏宽度和编辑草稿，可点「属性」手动收起。
@@ -73,12 +79,12 @@ New-Item -ItemType Directory -Path $work
 $base = docker create syson-zh:latest
 try { docker cp "${base}:/syson-application.jar" "$work/base.jar" } finally { docker rm $base }
 python i18n-zh/package-reader.py $work --studio-api
-docker build --network=none -t syson-zh:studio-v6.12 "$work/image"
+docker build --network=none -t syson-zh:studio-v6.13 "$work/image"
 ```
 
 `--studio-api` 使用 JDK 21 的 javac 和基础 JAR 自带的依赖编译只读接口。省略该参数可仅替换前端。使用完整源码构建时，接口已在应用模块中。
 
-在 SysON 的 Compose 项目目录中，将服务 app 的镜像通过 docker-compose.override.yml 设为 `syson-zh:studio-v6.12`。运行 `docker compose up -d --no-deps --pull never app` 更新应用。恢复时将 app 的镜像改回原值并重新运行同一命令。无需重建数据库。
+在 SysON 的 Compose 项目目录中，将服务 app 的镜像通过 docker-compose.override.yml 设为 `syson-zh:studio-v6.13`。运行 `docker compose up -d --no-deps --pull never app` 更新应用。恢复时将 app 的镜像改回原值并重新运行同一命令。无需重建数据库。
 
 运行 `node i18n-zh/check-studio-save.mjs` 检查快照身份、保存内容、错误传递和端点缓存失效。
 

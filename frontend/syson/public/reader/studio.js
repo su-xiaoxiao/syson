@@ -5,6 +5,7 @@ import {openDiagram,diagramInfo} from './session.js?v=6.11';
 import {loadProject,locations} from './graph.js?v=6.12';
 import {typeLabel,isAction} from './native.js?v=6.10';
 import {icon} from './icons.js';
+import {treeIcon,fallbackIcon} from './tree-icons.js?v=6.13';
 import {connectorTools,invokeConnector,projectedTools,linkTargets} from './connectors.js?v=6.12';
 import {openDetails,renderProperties,submitProperty} from './details.js?v=6.11';
 import {fieldSource,renderFields} from './fields.js';
@@ -263,11 +264,13 @@ function tree(filter=''){
    const b=e.target.closest('[data-act]');
    if(b)guard(()=>canvas?.action(b.dataset.act));
  };
+ $('#branches').addEventListener('error',fallbackIcon,true);
  const entry=(n,depth,flat=false)=>{
    const ch=!flat&&kids.get(n.id),k=n.type;
-   const symbol=k.startsWith('Requirement')?'flag':k.startsWith('Verification')?'check':isPackage(k)?'layers':k==='ViewUsage'?'grid':k.startsWith('Item')?'db':/Dependency|Transition|Allocation|Interface|Action/.test(k)?'flow':k.startsWith('Attribute')?'info':'cube';
+   const label=typeName(k),description=esc(label===k?k:label+' ('+k+')');
    const aim=represented.has(n.id)&&k!=='ViewUsage'?'<button class="aim" data-cmd="aim:'+esc(n.id)+'" aria-label="在画布定位 '+esc(n.name)+'" title="在画布定位，多个视图时可选择">'+icon('focus',15)+'</button>':'';
-   const el='<div class="treeRow"><button data-cmd="select:'+esc(n.id)+'" class="treeItem '+symbol+(selected===n.id?' active':'')+'" title="'+esc(typeName(k)+' · '+n.name)+'">'+icon(symbol,15)+'<span class="cut">'+esc(n.name)+'</span></button>'+aim+'</div>';
+   const el='<div class="treeRow"><button data-cmd="select:'+esc(n.id)+'" data-metaclass="'+esc(k)+'" class="treeItem'+(selected===n.id?' active':'')+
+     '" aria-description="'+description+'" title="'+description+' · '+esc(n.name)+'">'+treeIcon(k)+'<span class="cut">'+esc(n.name)+'</span></button>'+aim+'</div>';
    if(!ch)return '<div class="leaf">'+el+'</div>';
    return '<details data-key="'+esc(n.id)+'" '+(depth<1?'open':'')+'><summary>'+el+'</summary><div>'+ch.map(k=>entry(k,depth+1)).join('')+'</div></details>';
  };
@@ -439,11 +442,11 @@ function syncFollow(){
  b.title=auto?'自动定位已开启，点击关闭树与图之间的自动跳转':'自动定位已关闭，点击开启树与图之间的自动跳转';
 }
 function markView(){
- for(const b of document.querySelectorAll('#branches .grid, #branches .extraView')){
+ for(const b of document.querySelectorAll('#branches [data-metaclass="ViewUsage"], #branches .extraView')){
    const current=b.dataset.cmd==='select:'+view?.target||b.dataset.cmd==='open:'+view?.id;
    b.classList.toggle('currentView',current);
-   if(current)b.setAttribute('aria-description','当前视图');
-   else b.removeAttribute('aria-description');
+   if(current)b.setAttribute('aria-current','true');
+   else b.removeAttribute('aria-current');
  }
 }
 function groups(v,buttons,label){
