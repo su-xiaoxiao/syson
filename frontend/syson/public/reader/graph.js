@@ -36,10 +36,37 @@ async function entries(buffer) {
   return {docs,views,names};
 }
 
-export async function loadProject(id,signal,studio=false){
-  const response=await fetch('/api/projects/'+encodeURIComponent(id),{cache:'no-store',signal});
+export async function loadProject(id,signal,studio=false,progress=()=>{}){
+  const key=encodeURIComponent(id), options={cache:'no-store',signal};
+  const endpoint='/api/studio/'+key;
+  let response=await fetch(endpoint+'/snapshot',options);
+  const available=response.ok&&response.headers.get('content-type')?.includes('application/zip');
+  if(!available && ![401,403].includes(response.status)){
+    progress('正在通过原生导出读取项目…');
+    response=await fetch('/api/projects/'+key,options);
+  }
   if(!response.ok) throw Error('无法读取项目 · HTTP '+response.status);
-  return parseProject(await response.arrayBuffer(),studio,studio?fieldSource(id):undefined);
+  const one=fieldSource(id);
+  let batch;
+  async function behavior(){
+    progress('正在解析行为关系…');
+    const res=await fetch(endpoint+'/behavior',options);
+    if(!res.ok)return null;
+    const rows=await res.json();
+    return new Map(rows.map(row=>[row['@id'],row]));
+  }
+  async function resolve(elementId){
+    if(available){
+      batch??=behavior().catch(()=>null);
+      const rows=await batch;
+      if(rows?.has(elementId))return rows.get(elementId);
+    }
+    signal?.throwIfAborted();
+    return one(elementId);
+  }
+  const bytes=await response.arrayBuffer();
+  progress('正在构建模型树…');
+  return parseProject(bytes,studio,studio?resolve:undefined);
 }
 
 export async function parseProject(buffer,studio=false,resolve){
@@ -70,7 +97,8 @@ export async function parseProject(buffer,studio=false,resolve){
     extendViews(views,objects,info,docs);
     await nativeBehaviors(views,objects,info,resolve);
   }
-  const order=(a,b)=>a.label.localeCompare(b.label,'zh-CN',{numeric:true});
+  const collator=new Intl.Collator('zh-CN',{numeric:true});
+  const order=(a,b)=>collator.compare(a.label,b.label);
   const parsed=views.sort(order).map(view=>{
     const ns=[], es=[], ends=new Map();
     for(const n of view.representation.nodes){

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EPL-2.0
 import {SysON} from './api.js';
 import {openDiagram,diagramInfo} from './session.js';
-import {loadProject,locations} from './graph.js?v=6.2';
+import {loadProject,locations} from './graph.js?v=6.4';
 import {typeLabel,isAction} from './native.js?v=6.2';
 import {icon} from './icons.js';
 import {fieldSource,renderFields} from './fields.js';
@@ -15,6 +15,13 @@ const button=(a,name,i='',cls='')=>'<button type="button" class="'+cls+'" data-c
 const opt=(k,v,s=false)=>'<option value="'+esc(k)+'"'+(s?' selected':'')+'>'+esc(v)+'</option>';
 const input=(id,value='',hint='')=>'<input class="field" id="'+id+'" autocomplete="off" placeholder="'+esc(hint)+'" value="'+esc(value)+'">';
 const logo='<a href="./studio.html" class="logo" title="返回项目库">'+icon('cube')+'SysON Studio</a>';
+function nativeUrl(current){
+ if(!pid)return '/projects';
+ const edit='/projects/'+encodeURIComponent(pid)+'/edit';
+ return current?.id&&!current.virtual?edit+'/'+encodeURIComponent(current.id):edit;
+}
+const nativeLink='<div class="sep"></div><a class="btn" id="nativeSysON" href="'+nativeUrl()+'" title="'+
+ (pid?'用原版 SysON 打开当前项目':'打开原版 SysON 项目列表')+'">原版 SysON'+icon('arrow',15)+'</a>';
 const typeName=type=>({Package:'包',RequirementUsage:'需求',PartUsage:'部件',ActionUsage:'动作',ItemDefinition:'数据定义',VerificationCaseUsage:'验证用例',ViewUsage:'视图',Dependency:'依赖',TransitionUsage:'转移',AllocationUsage:'分配',InterfaceUsage:'接口',PortUsage:'端口',AttributeUsage:'属性',PartDefinition:'部件定义',InterfaceDefinition:'接口定义',ItemUsage:'数据项',PortDefinition:'端口定义'}[type]||typeLabel(type));
 let project,views,view,mode,unmount,draft,dirty=false,editorTimer,submitter,operation=false,selected='',modalDirty=false;
 const notify=(text,ms=5000)=>{clearTimeout(editorTimer);toast.textContent=text;toast.hidden=false;editorTimer=setTimeout(()=>toast.hidden=true,ms);};
@@ -51,7 +58,7 @@ function downloadText(name,text){
 }
 async function home(){
  document.title='项目库 · SysON Studio';
- app.innerHTML='<header>'+logo+'<span class="push"></span>'+button('importZip','导入项目','layers')+button('create','新建项目','more','primary')+'</header>'+
+ app.innerHTML='<header>'+logo+'<span class="push"></span>'+button('importZip','导入项目','layers')+button('create','新建项目','more','primary')+nativeLink+'</header>'+
  '<main class="home"><h1>项目库</h1><div class="row">'+input('findProject','','按名称查找项目')+'<span class="sub cut" id="count"></span></div><div class="projects">正在读取项目…</div></main>';
  const items=await api.projects();
  const render=()=>{
@@ -88,7 +95,7 @@ let canvas,fields,dock='tree',collapsed=null;
 function workspace(){
  document.title=project.name+' · SysON Studio';
  app.innerHTML='<header>'+logo+'<div class="sep"></div><span id="titleName" class="cut" title="'+esc(project.name)+'">'+esc(project.name)+'</span><span class="push"></span>'+
- button('auto','自动定位','focus')+button('new','新建','more','primary')+button('menu','项目','layers')+'<div class="sep"></div>'+button('toggle','属性','panel')+'</header>'+
+ button('auto','自动定位','focus')+button('new','新建','more','primary')+button('menu','项目','layers')+'<div class="sep"></div>'+button('toggle','属性','panel')+nativeLink+'</header>'+
  '<div id="desk"><nav aria-label="工作区" id="rail">'+[['tree','模型树','branch'],['links','关系','flow'],['text','SysML','code']].map(([k,n,i])=>button('mode:'+k,n,i)).join('')+
  '</nav><div id="place"></div></div>';
 }
@@ -135,11 +142,14 @@ const relationRows=()=>{const map=new Map();for(const v of views)for(const e of 
 }return [...map.values()];};
 function setView(next){
  view=next;
+ const link=$('#nativeSysON');
+ link.href=nativeUrl(next);
+ link.title=next?.id&&!next.virtual?'用原版 SysON 打开当前视图':'用原版 SysON 打开当前项目';
  const u=new URL(location.href);u.searchParams.set('view',next?.id||'');history.replaceState(null,'',u);
 }
-async function reload(next=mode,reveal=''){
+async function reload(next=mode,reveal='',initialViews){
  const id=view?.id||params.get('view');
- views=await loadProject(pid,undefined,true);
+ views=initialViews||await loadProject(pid,undefined,true,waiting);
  fields=fieldSource(pid);
  // A representation may be cached until opened in a live session.
  for(const v of views)for(const it of [...v.ns,...v.es]){
@@ -628,7 +638,7 @@ async function run(cmd){
    modal('项目管理','<h3>'+esc(project.name)+'</h3>'+button('renameProject:'+pid,'修改名称','pen','option')+
     button('copy:'+pid,'创建项目副本','layers','option')+button('export:'+pid,'导出项目 ZIP','cube','option')+
     button('importDoc','导入 SysML 文档','more','option')+button('refresh','重新读取项目','reset','option')+
-    '<hr><a class="btn" href="/projects/'+encodeURIComponent(pid)+'/edit/'+(view&&!view.virtual?encodeURIComponent(view.id):'')+'">打开原生 SysON 编辑器 ↗</a>');return;
+    '<hr><a class="btn" href="'+nativeUrl(view)+'">打开原生 SysON 编辑器 ↗</a>');return;
  }
  if(a==='new'){
    modal('新建','<p class="sub">内容将保存到当前 SysON 项目。</p>'+button('newDoc','SysML 文档','layers','option')+
@@ -661,6 +671,11 @@ window.addEventListener('beforeunload',e=>{if(dirty||modalDirty){e.preventDefaul
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&mode==='text'){e.preventDefault();if(dirty&&!dialog.open)guard(()=>run('save'));}});
 async function init(){
  if(!pid)return home();
- project=await api.open(pid);workspace();await task('正在读取项目…',()=>reload('graph'));
+ await task('正在读取项目…',async()=>{
+   const [meta,initialViews]=await Promise.all([api.open(pid),loadProject(pid,undefined,true,waiting)]);
+   project=meta;
+   workspace();
+   await reload('graph','',initialViews);
+ });
 }
-init().catch(e=>{app.innerHTML='<header>'+logo+'</header><div class="loading">'+esc(e.message)+'<p><a class="btn" href="./studio.html">返回项目库</a></p></div>';});
+init().catch(e=>{app.innerHTML='<header>'+logo+'<span class="push"></span>'+nativeLink+'</header><div class="loading">'+esc(e.message)+'<p><a class="btn" href="./studio.html">返回项目库</a></p></div>';});

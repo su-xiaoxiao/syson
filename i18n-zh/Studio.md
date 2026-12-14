@@ -1,6 +1,8 @@
 # SysON Studio 本地运行说明
 
-Studio 是独立页面，使用原生 JavaScript、HTML 和 SVG。入口为 [/reader/studio.html](http://localhost:8080/reader/studio.html)。不要求打开 Sirius Web 的 React 编辑器，不依赖 iframe。原生编辑器左下保留 Studio 和阅读模式两个入口。三者使用相同的 SysON 服务和项目数据。
+在 [SysON 首页](http://localhost:8080/) 顶部点击「进入 Studio」打开[新版项目库](http://localhost:8080/reader/studio.html)，也可以在「已有项目」的操作列点击「用 Studio 打开」直接进入对应项目。点击项目名称仍然进入原生编辑器。原生编辑器左下角的 Studio 按钮会保留当前项目和已打开的视图，打开视图后还可以切换阅读模式。三者使用相同的 SysON 服务和项目数据。
+
+Studio 顶栏右侧的「原版 SysON」可以切回原生页面。项目库返回原生项目列表，建模页打开同一项目的当前视图。行为投影、包内投影等仅在 Studio 中存在，切回时会打开该项目的原生编辑器。
 
 ## 常用路径
 
@@ -27,7 +29,9 @@ Studio 是独立页面，使用原生 JavaScript、HTML 和 SVG。入口为 [/re
 
 - `frontend/syson/public/reader/studio.html`、`studio.js` 和 `studio.css` 提供项目、模型和编辑界面。`api.js` 调用 /api/graphql 和 /api/graphql/upload。`session.js` 在需要原生图形服务时通过 /subscriptions 建立短生命周期的订阅，结束即关闭。
 - `fields.js` 读取 /api/rest/projects 下默认分支当前版本的单元素数据。通过文档中的 elementId 解析引用，模型树和视图则用同一个 SysON 对象 ID。数据在项目重新读取或保存之前按元素缓存。字段包含派生值，字段数不代表已填写的属性数。读取失败可单独重试。
-- `graph.js` 在同源读取 SysON 项目 ZIP。解析文档与图形目录，按对象 ID 对应。支持 ZIP 的 Store、Deflate 和常规目录，解析 JSON 的总解压上限为 192 MiB。需要支持 DecompressionStream、WebSocket 和 crypto.randomUUID 的浏览器。建议使用 localhost。
+- Studio 进入项目时并行读取项目元数据和 `/api/studio/{project}/snapshot`。快照在一次只读事务中读取默认编辑上下文的已保存文档与图形，按原生项目下载权限检查，不在浏览器中持久化。它只用于画布和模型树，导出与备份仍走原生项目 ZIP。服务端未安装此接口或存储版本不匹配时自动改用原生导出。收到 401 或 403 时停止读取。
+- 只有行为投影需要补足接续或转移时，才调用 `/api/studio/{project}/behavior`。服务端创建一次编辑上下文，用 SysML 元模型计算端点。浏览器按元素 ID、类型和所属元素校验，缺失的条目仍逐一调用原生 REST。关系批次和项目快照分两次读取，其他窗口同时编辑时可从项目菜单重新读取。
+- `graph.js` 解析文档与图形目录，按对象 ID 对应。支持 ZIP 的 Store、Deflate 和常规目录，解析 JSON 的总解压上限为 192 MiB。需要支持 DecompressionStream、WebSocket 和 crypto.randomUUID 的浏览器。建议使用 localhost。
 - `reader.js`、`reader.css` 是复用的画布组件。只读入口使用导出的原生图形清单。Studio 另按 MembershipExpose 和模型关系端点补绘尚未反映到缓存中的元素、二元依赖和简单分配。界面标有“根据原生模型引用补绘”。无视图的普通包提供包内元素投影。语义映射、示例和限制见[原生语义核对记录](Studio-semantics.md)。复杂端口链、多端关系和其他隐式语义仍以原生模型为准。
 - 元素类型分层以语义角色和当前视图为依据，组内关系与组间关系分别计数。总览与同级需求采用稳定的角色布局，其他图使用 ELK layered。直线模式可能穿过卡片。图形统计只覆盖当前图中的主要元素和连线。
 - 进入编辑器或切换视图不会删除关系。建模保存会更改共享模型，图形服务可能重排图形 JSON 的列表或更新临时手柄。请比较语义 ID、端点和原文，不要依赖 ZIP 的二进制顺序。
@@ -43,11 +47,15 @@ $work = Join-Path $env:TEMP ("syson-studio-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $work
 $base = docker create syson-zh:latest
 try { docker cp "${base}:/syson-application.jar" "$work/base.jar" } finally { docker rm $base }
-python i18n-zh/package-reader.py $work
-docker build --network=none -t syson-zh:studio-v6.2 "$work/image"
+python i18n-zh/package-reader.py $work --studio-api
+docker build --network=none -t syson-zh:studio-v6.5 "$work/image"
 ```
 
-在 SysON 的 Compose 项目目录中，将服务 app 的镜像通过 docker-compose.override.yml 设为 `syson-zh:studio-v6.2`。运行 `docker compose up -d --no-deps --pull never app` 更新应用。恢复时将 app 的镜像改回原值并重新运行同一命令。无需重建数据库。
+`--studio-api` 使用 JDK 21 的 javac 和基础 JAR 自带的依赖编译只读接口。省略该参数可仅替换前端。使用完整源码构建时，接口已在应用模块中。
+
+在 SysON 的 Compose 项目目录中，将服务 app 的镜像通过 docker-compose.override.yml 设为 `syson-zh:studio-v6.5`。运行 `docker compose up -d --no-deps --pull never app` 更新应用。恢复时将 app 的镜像改回原值并重新运行同一命令。无需重建数据库。
+
+在没有并发编辑的情况下，运行 `node i18n-zh/check-studio-load.mjs <项目ID> [其他项目ID...]` 对比本地 8080 上的新旧读取结果。脚本检查请求是否回退，并逐项比较文档、模型树、视图、节点、关系与验证引用。耗时仅包含数据读取和解析，浏览器排版需另测。
 
 用 `node i18n-zh/check-studio.mjs <项目包路径> [本机项目ID]` 测试命名元素图、端口与属性接口的映射。画布测试入口为 `node i18n-zh/check-reader.mjs <项目包路径> <elk.bundled.js路径>`。该文件在已校验的 elk.tgz 中的 package/lib/elk.bundled.js。测试逐项比较折叠前后边标识及两端，在代表性状态下检查三种排版方向。
 

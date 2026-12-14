@@ -18,6 +18,8 @@ h1{font-size:28px;margin:6px 0 20px}h2{font-size:21px;margin:12px 0}h3{margin:5p
 .project .chip{margin-bottom:12px;color:#5274ab}
 .btn{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;color:var(--blue);padding:6px 10px;border-radius:6px}
 .btn:hover{background:var(--soft)}
+#nativeSysON{font-weight:600;font-size:13px;border:1px solid #d2dff4}
+@media(max-width:730px){#nativeSysON{font-size:12px;padding:5px 7px}#nativeSysON svg{display:none}}
 .field,textarea,.form select{border:1px solid #cfdbed;border-radius:8px;background:white;color:var(--ink);padding:10px;font:inherit;max-width:100%;width:100%}
 .field:focus,textarea:focus{outline:2px solid #b2caff!important}
 label{font-size:13px;color:var(--muted);display:block;margin:13px 0 6px}
